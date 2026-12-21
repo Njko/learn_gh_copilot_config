@@ -59,7 +59,42 @@
   "model": "claude-sonnet-4.5",   // exemple : épingle un modèle précis, jamais "auto"
   "effortLevel": "low"            // tâche répétitive : peu de réflexion, coût plus stable
 }</code></pre>
-<p>Tout le monde récupère ce cadre avec un simple <code>git pull</code>. Et dans le pipeline, comme le dossier n'est peut-être pas approuvé, on répète le modèle en flag ou en variable : ils ont le dernier mot de toute façon.</p>
+<p>Ce fichier fait deux choses :</p>
+<ul>
+  <li><strong>En local, toute l'équipe a le même réglage dès qu'elle récupère le code.</strong> Rien à configurer chacun chez soi : un <code>git pull</code> suffit.</li>
+  <li><strong>En CI, il ne suffit pas.</strong> Le CLI ne lit le <code>model</code> et l'<code>effortLevel</code> du dépôt que si le dossier a été approuvé, ce que personne ne fait sur un agent de build. Dans le pipeline, on redonne donc ces valeurs directement dans la commande. Les flags passent devant tout le reste : on est sûr du résultat.</li>
+</ul>
+
+<h3>Exemple : un pipeline Azure DevOps</h3>
+<pre><code># azure-pipelines.yml — exemple
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'            # le CLI demande Node.js 22 ou plus
+
+  - script: npm install -g @github/copilot
+    displayName: Installer le Copilot CLI
+
+  - script: |
+      copilot -p "Analyse le dépôt et produis le rapport au format de docs/format-rapport.md" \
+        --model=claude-sonnet-4.5 \
+        --effort=low \
+        --allow-tool='read' \
+        --no-ask-user \
+        -s &gt; rapport.md
+    displayName: Lancer la tâche Copilot
+    env:
+      COPILOT_GITHUB_TOKEN: $(COPILOT_GITHUB_TOKEN)   # variable secrète du pipeline</code></pre>
+<ul class="aside">
+  <li><code>--model</code> et <code>--effort</code> reprennent les valeurs du fichier du dépôt : même cadre qu'en local.</li>
+  <li><code>-p</code> lance le prompt sans interaction, <code>--no-ask-user</code> empêche l'agent de poser des questions, <code>-s</code> n'affiche que sa réponse. On les détaille à la leçon 2, avec <code>--allow-tool</code>.</li>
+  <li>Le jeton est un <em>fine-grained personal access token</em> avec la permission « Copilot requests », rangé en variable secrète. Azure DevOps ne passe une variable secrète au script que si on la déclare dans <code>env</code>.</li>
+</ul>
 <p class="aside">Le nom du modèle est un exemple tiré de la doc. Choisis celui que ton organisation autorise.</p>
 
 <h2>À toi : quatre questions</h2>

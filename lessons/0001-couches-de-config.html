@@ -18,8 +18,8 @@
   <strong>Ce que tu sauras faire à la fin :</strong> écrire le fichier <code>.github/copilot/settings.json</code> d\'un dépôt, qui impose le même modèle et le même effort à toute l\'équipe, et prévoir ce qui peut l\'écraser.
 </div>
 
-<h2>Un seul dossier côté poste : <code>~/.copilot</code></h2>
-<p>Le CLI range sa configuration, son historique de sessions et ses personnalisations dans un seul dossier, <code>~/.copilot</code> par défaut (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">doc</a>). Trois fichiers nous intéressent pour le tuto :</p>
+<h2>Un dossier commun côté poste : <code>~/.copilot</code></h2>
+<p><code>~/.copilot</code> est le dossier personnel de GitHub Copilot sur ton poste. Le CLI y range tout : sa configuration, son historique de sessions et tes personnalisations (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">doc</a>). VS Code et l'app GitHub Copilot vont y chercher une partie des mêmes fichiers, comme les skills, les instructions et les serveurs MCP (<a href="https://code.visualstudio.com/docs/agent-customization/migrate-customizations">doc VS Code</a>). Attention : les réglages de <code>settings.json</code> et l'ordre de priorité de cette leçon sont documentés pour le CLI. Les autres outils ne les respectent pas forcément tous. Trois fichiers nous intéressent pour le tuto :</p>
 <ul>
   <li><code>settings.json</code> : tes réglages personnels (modèle, effort…). Il accepte les commentaires (JSONC).</li>
   <li><code>mcp-config.json</code> : tes serveurs MCP (leçon 4).</li>

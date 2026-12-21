@@ -10,6 +10,10 @@
   Syntaxe des filtres d'outils, `--available-tools` vs `--allow-tool`, règle « deny gagne toujours ». Use for : restreindre ce que l'agent peut faire.
 - [Doc GitHub : Copilot CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
   Liste complète des flags, dont `--model`, `--max-autopilot-continues`, `--disable-builtin-mcps`. Use for : borner le nombre de tours en autopilot.
+- [Doc VS Code : Migrate Copilot customizations](https://code.visualstudio.com/docs/agent-customization/migrate-customizations)
+  Ce que VS Code, le CLI et l'app GitHub Copilot partagent : fichiers de personnalisation communs, MCP migré vers `~/.copilot/mcp-config.json`. Use for : ce qui est vraiment transverse aux trois outils.
+- [Doc GitHub : configuration de l'app GitHub Copilot par dépôt](https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/github-copilot-app-reference/repository-configuration)
+  Fichier `.github/github-app.yml` propre à l'app. Use for : les réglages que l'app ne lit pas dans `~/.copilot`.
 - [GitHub Agentic Workflows : référence du frontmatter](https://github.github.com/gh-aw/reference/frontmatter/)
   En-tête YAML des workflows `gh aw` : `engine`, `max-turns`, `tools`, `safe-outputs`, `max-ai-credits`. Use for : la version GitHub Actions de la recette, plus tard.
 - [GitHub Agentic Workflows : Safe Outputs](https://github.github.com/gh-aw/reference/safe-outputs/)
@@ -25,4 +29,4 @@
 ## Gaps
 
 - Aucune source officielle ne promet un coût en tokens identique d'une exécution à l'autre : les modèles restent non déterministes. À vérifier : ce que le collègue mesurait exactement.
-- Ce que lit la Copilot App en matière de configuration n'est pas encore documenté ici.
+- Rien d'officiel ne dit quelles clés de `~/.copilot/settings.json` l'app GitHub Copilot respecte. Un ticket public signale qu'elle ignore au moins `askUser`.

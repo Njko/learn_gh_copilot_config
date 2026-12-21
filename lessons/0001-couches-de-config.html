@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 1 · Les couches de config du Copilot CLI</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+
+<p class="kicker">Cadrer un agent Copilot par sa config · Leçon 1 sur 5</p>
+<h1>Où poser le cadre : les couches de configuration du Copilot CLI</h1>
+
+<p class="lede">Pour que l'audit Green IT tourne pareil chez toute l'équipe, il faut d'abord savoir <em>où</em> fixer le modèle et l'effort de réflexion, et quelle couche gagne quand deux réglages se contredisent.</p>
+
+<div class="win">
+  <strong>Ce que tu sauras faire à la fin :</strong> écrire le fichier <code>.github/copilot/settings.json</code> du dépôt d'audit, qui fixe le même modèle et le même effort pour tout le monde, et prévoir ce qui peut l'écraser.
+</div>
+
+<h2>Un seul dossier côté poste : <code>~/.copilot</code></h2>
+<p>Le CLI range sa configuration, son historique de sessions et ses personnalisations dans un seul dossier, <code>~/.copilot</code> par défaut (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">doc</a>). Trois fichiers nous intéressent pour le tuto :</p>
+<ul>
+  <li><code>settings.json</code> : tes réglages personnels (modèle, effort…). Il accepte les commentaires (JSONC).</li>
+  <li><code>mcp-config.json</code> : tes serveurs MCP (leçon 4).</li>
+  <li><code>permissions-config.json</code> : les autorisations d'outils que tu as sauvegardées (leçon 2).</li>
+</ul>
+<p class="aside">L'ancien <code>config.json</code> ne contient plus que l'état de l'application (connexion, plugins installés…). Les réglages qu'on édite à la main vivent dans <code>settings.json</code>.</p>
+
+<h2>Deux clés qui comptent pour l'audit</h2>
+<ul>
+  <li><code>model</code> : le modèle par défaut. La valeur <code>"auto"</code> laisse Copilot choisir.</li>
+  <li><code>effortLevel</code> : l'effort de réflexion, parmi <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>. Par défaut, <code>medium</code>.</li>
+</ul>
+<p>C'est probablement ce que ton collègue réglait : un effort fixé limite la quantité de réflexion, donc le coût, et un modèle épinglé évite qu'il change d'une session à l'autre.</p>
+
+<h2>Sept couches, la dernière gagne</h2>
+<p>Le CLI empile les réglages dans cet ordre. Chaque couche écrase la précédente (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">doc, section « Configuration file settings »</a>) :</p>
+<ol class="ladder">
+  <li>Valeurs par défaut <span class="note">effort = medium</span></li>
+  <li>Réglages gérés par la DSI (MDM) <span class="note">politique du poste</span></li>
+  <li>Utilisateur : <code>~/.copilot/settings.json</code></li>
+  <li class="hot">Dépôt : <code>.github/copilot/settings.json</code> <span class="note">partagé via Git</span></li>
+  <li>Local : <code>.github/copilot/settings.local.json</code> <span class="note">ton écart perso</span></li>
+  <li>Variables d'environnement <span class="note">ex. <code>COPILOT_MODEL</code></span></li>
+  <li class="hot">Flags de la commande <span class="note">ex. <code>--model</code></span></li>
+</ol>
+
+<h3>Deux règles à retenir sur le fichier du dépôt</h3>
+<ul>
+  <li>Il n'accepte qu'une partie des clés, dont <code>model</code>, <code>effortLevel</code>, <code>deniedUrls</code> (qui s'ajoute à celle de l'utilisateur) et <code>hooks</code> (fusionnés).</li>
+  <li><strong>Son <code>model</code> et son <code>effortLevel</code> ne s'appliquent que dans un dossier approuvé</strong> (« trusted »). Sur un agent de build neuf, le dossier ne l'est pas forcément : c'est le piège classique en CI.</li>
+</ul>
+
+<h2>Ce que ça donne pour l'audit</h2>
+<pre><code>// .github/copilot/settings.json — dépôt de l'audit Green IT
+{
+  "model": "claude-sonnet-4.5",   // exemple : épingle un modèle précis, jamais "auto"
+  "effortLevel": "low"            // audit répétitif : peu de réflexion, coût plus stable
+}</code></pre>
+<p>Tout le monde récupère ce cadre avec un simple <code>git pull</code>. Et dans le pipeline, comme le dossier n'est peut-être pas approuvé, on répète le modèle en flag ou en variable : la couche 6 ou 7 gagne de toute façon.</p>
+<p class="aside">Le nom du modèle est un exemple tiré de la doc. Choisis celui que ton organisation autorise.</p>
+
+<h2>À toi : quatre questions</h2>
+<div class="quiz">
+
+  <div class="q" data-answer="a"
+       data-why-ok="Oui : la couche dépôt (4) passe après la couche utilisateur (3)."
+       data-why-ko="Non : la couche dépôt (4) passe après la couche utilisateur (3), donc c'est low.">
+    <p class="prompt">1. Ton <code>settings.json</code> perso dit <code>high</code>, celui du dépôt dit <code>low</code>. Tu lances l'audit sans flag, dans un dossier approuvé. Quel effort s'applique ?</p>
+    <button data-k="b">high</button>
+    <button data-k="a">low</button>
+    <button data-k="c">medium</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="c"
+       data-why-ok="Exact : les flags sont la dernière couche, ils écrasent tout."
+       data-why-ko="Non : les flags sont la dernière couche (7), ils écrasent le dépôt et le perso.">
+    <p class="prompt">2. Le pipeline lance <code>copilot -p "…" --model X</code> alors que le dépôt fixe le modèle Y. Lequel tourne ?</p>
+    <button data-k="a">celui du dépôt</button>
+    <button data-k="b">celui du perso</button>
+    <button data-k="c">celui du flag</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="b"
+       data-why-ok="C'est ça : model et effortLevel du dépôt exigent un dossier approuvé."
+       data-why-ko="Non : model est bien accepté au niveau dépôt. Il exige juste un dossier approuvé.">
+    <p class="prompt">3. Sur un agent de build neuf, le <code>model</code> du dépôt est ignoré. Cause la plus probable ?</p>
+    <button data-k="a">clé non autorisée</button>
+    <button data-k="b">dossier non approuvé</button>
+    <button data-k="c">variable non définie</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="a"
+       data-why-ok="Oui : avec auto, Copilot choisit, donc le modèle peut varier d'une session à l'autre."
+       data-why-ko="Non : auto est une valeur valide. Le souci, c'est que Copilot choisit le modèle lui-même.">
+    <p class="prompt">4. Pourquoi éviter <code>"model": "auto"</code> pour l'audit ?</p>
+    <button data-k="b">la clé refuse cette valeur</button>
+    <button data-k="c">l'effort repasse alors en medium</button>
+    <button data-k="a">le modèle peut changer seul</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+</div>
+
+<h2>À toi : écris le fichier du dépôt</h2>
+<div class="lab">
+  <p>Écris le <code>.github/copilot/settings.json</code> de ton dépôt d'audit. Les commentaires <code>//</code> sont acceptés. Clique sur « Vérifier » pour un retour immédiat.</p>
+  <textarea id="cfg" spellcheck="false" aria-label="Contenu de .github/copilot/settings.json">{
+
+}</textarea>
+  <button class="run" id="check">Vérifier</button>
+  <ul class="checks" id="out" aria-live="polite"></ul>
+</div>
+
+<h2>Pour aller plus loin</h2>
+<p><strong>Source principale :</strong> <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">GitHub Docs, « GitHub Copilot CLI configuration directory »</a>. Lis surtout la section « Configuration file settings » : elle liste toutes les clés et dit lesquelles le dépôt peut écraser.</p>
+<p>La fiche qui résume tout ça : <a href="../reference/settings-et-priorites.html">Settings et priorités du Copilot CLI</a>.</p>
+<p>Un point pas clair, un doute sur ton cas ? Pose-moi la question : je suis là pour ça.</p>
+
+<footer class="nav">
+  Leçon suivante : le mode non interactif et les outils autorisés (<code>-p</code>, <code>--available-tools</code>, <code>--deny-tool</code>). Elle arrive à la prochaine séance.
+</footer>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  var EFFORTS = ["low", "medium", "high", "xhigh"];
+  var KNOWN = ["$schema", "model", "effortLevel", "deniedUrls", "hooks"];
+  function stripComments(s) {
+    return s.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, function (m, str) { return str || ""; });
+  }
+  function item(ok, text) {
+    var li = document.createElement("li");
+    li.className = ok ? "ok" : "ko";
+    li.textContent = text;
+    return li;
+  }
+  document.getElementById("check").addEventListener("click", function () {
+    var out = document.getElementById("out");
+    out.innerHTML = "";
+    var data;
+    try {
+      data = JSON.parse(stripComments(document.getElementById("cfg").value));
+    } catch (e) {
+      out.appendChild(item(false, "Le JSON ne se lit pas : vérifie les virgules et les guillemets."));
+      return;
+    }
+    out.appendChild(item(true, "Le JSON est valide."));
+    var m = data.model;
+    if (typeof m !== "string" || !m.trim()) {
+      out.appendChild(item(false, "Il manque \"model\" : sans lui, chacun garde son modèle perso."));
+    } else if (m.trim() === "auto") {
+      out.appendChild(item(false, "\"model\": \"auto\" laisse Copilot choisir : le modèle peut varier entre deux audits."));
+    } else {
+      out.appendChild(item(true, "Modèle épinglé : " + m + "."));
+    }
+    var e = data.effortLevel;
+    if (e === undefined) {
+      out.appendChild(item(false, "Il manque \"effortLevel\" : on retombe sur la valeur par défaut, medium."));
+    } else if (EFFORTS.indexOf(e) < 0) {
+      out.appendChild(item(false, "effortLevel doit valoir low, medium, high ou xhigh."));
+    } else {
+      out.appendChild(item(true, "Effort fixé à " + e + "."));
+    }
+    Object.keys(data).forEach(function (k) {
+      if (KNOWN.indexOf(k) < 0) {
+        out.appendChild(item(false, "Clé « " + k + " » : pas vue dans cette leçon. Vérifie dans la doc qu'elle est acceptée au niveau dépôt."));
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

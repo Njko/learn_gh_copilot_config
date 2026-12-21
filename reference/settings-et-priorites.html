@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche · Settings et priorités du Copilot CLI</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body class="sheet">
+<main>
+<p class="kicker">Fiche de référence · Cadrer un agent Copilot par sa config</p>
+<h1>Settings et priorités du Copilot CLI</h1>
+
+<div class="grid">
+<section>
+<h2>Dossier <code>~/.copilot</code></h2>
+<table>
+  <tr><th>Fichier</th><th>Rôle</th></tr>
+  <tr><td><code>settings.json</code></td><td>Réglages perso, JSONC. Éditable à la main ou via <code>/settings</code> (alias <code>/config</code>).</td></tr>
+  <tr><td><code>mcp-config.json</code></td><td>Serveurs MCP de l'utilisateur.</td></tr>
+  <tr><td><code>permissions-config.json</code></td><td>Autorisations d'outils et de dossiers sauvegardées, par projet.</td></tr>
+  <tr><td><code>config.json</code></td><td>État de l'app (connexion, plugins, dossiers approuvés). Pas de réglages.</td></tr>
+  <tr><td><code>COPILOT_HOME</code></td><td>Variable qui déplace tout le dossier.</td></tr>
+</table>
+
+<h2>Clés utiles</h2>
+<table>
+  <tr><th>Clé</th><th>Valeurs</th></tr>
+  <tr><td><code>model</code></td><td>Nom de modèle, ou <code>"auto"</code> (Copilot choisit).</td></tr>
+  <tr><td><code>effortLevel</code></td><td><code>low</code> · <code>medium</code> (défaut) · <code>high</code> · <code>xhigh</code></td></tr>
+  <tr><td><code>allowedUrls</code> / <code>deniedUrls</code></td><td>Listes d'URL ; le refus l'emporte.</td></tr>
+  <tr><td><code>hooks</code></td><td>Hooks en ligne, même schéma que <code>.github/hooks/*.json</code>.</td></tr>
+  <tr><td><code>subagents.*</code></td><td>Modèle et effort par sous-agent, <code>maxConcurrency</code>, <code>maxDepth</code>.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Ordre de priorité (la dernière gagne)</h2>
+<table>
+  <tr><th>#</th><th>Couche</th></tr>
+  <tr><td>1</td><td>Valeurs par défaut</td></tr>
+  <tr><td>2</td><td>Réglages gérés (MDM)</td></tr>
+  <tr><td>3</td><td>Utilisateur : <code>~/.copilot/settings.json</code></td></tr>
+  <tr><td>4</td><td>Dépôt : <code>.github/copilot/settings.json</code></td></tr>
+  <tr><td>5</td><td>Local : <code>.github/copilot/settings.local.json</code></td></tr>
+  <tr><td>6</td><td>Variables d'environnement (<code>COPILOT_MODEL</code>…)</td></tr>
+  <tr><td>7</td><td>Flags (<code>--model</code>…)</td></tr>
+</table>
+
+<h2>Fichier du dépôt : les pièges</h2>
+<table>
+  <tr><td>Clés acceptées</td><td>Un sous-ensemble, dont <code>model</code>, <code>effortLevel</code>, <code>deniedUrls</code> (union), <code>hooks</code> (fusion).</td></tr>
+  <tr><td>Dossier approuvé</td><td><code>model</code> et <code>effortLevel</code> du dépôt ne s'appliquent que dans un dossier « trusted ». En CI : répéter en flag ou en variable.</td></tr>
+  <tr><td>Écrire en CLI</td><td><code>copilot config --repo</code> ou <code>--local</code>.</td></tr>
+</table>
+
+<h2>Modèle d'audit</h2>
+<pre><code>{
+  "model": "&lt;modèle-épinglé&gt;",
+  "effortLevel": "low"
+}</code></pre>
+</section>
+</div>
+
+<p class="aside">Source : <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">GitHub Docs, Copilot CLI configuration directory</a>. Retour à la <a href="../lessons/0001-couches-de-config.html">leçon 1</a>.</p>
+</main>
+</body>
+</html>

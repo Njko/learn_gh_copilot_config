@@ -1,0 +1,107 @@
+/* Feuille de style commune du tuto « Cadrer un agent Copilot par sa config ».
+   Leçons : thème clair, sobre (esprit Tufte). Fiches de référence : classe .sheet, thème sombre dense. */
+
+:root {
+  --ink: #1f1d1a;
+  --muted: #6b6560;
+  --paper: #fbfaf7;
+  --rule: #e4e0d8;
+  --accent: #9a3b1f;
+  --code-bg: #f2efe8;
+  --ok: #2f6b3a;
+  --ko: #9a2a1f;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+.kicker { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: .3rem 0 1rem; font-weight: 600; }
+h2 { font-size: 1.3rem; margin: 2.6rem 0 .6rem; border-top: 1px solid var(--rule); padding-top: 1.4rem; }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+p, li { margin: .5rem 0; }
+a { color: var(--accent); }
+.lede { font-size: 1.15rem; color: #3a3632; }
+
+code, pre, textarea { font-family: var(--mono); font-size: .82em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem 1.1rem; border-radius: 4px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+
+.win { border-left: 3px solid var(--accent); padding: .3rem 0 .3rem 1rem; margin: 1.5rem 0; }
+.aside { font-size: .88rem; color: var(--muted); }
+
+/* Échelle de priorité */
+ol.ladder { list-style: none; padding: 0; counter-reset: step; }
+ol.ladder li { counter-increment: step; display: flex; gap: .8rem; align-items: baseline; padding: .35rem 0; border-bottom: 1px dotted var(--rule); }
+ol.ladder li::before { content: counter(step); font-family: var(--mono); font-size: .8rem; color: var(--muted); width: 1.2rem; flex: none; }
+ol.ladder li.hot { font-weight: 600; }
+ol.ladder li .note { font-weight: 400; font-size: .85rem; color: var(--muted); margin-left: auto; text-align: right; }
+
+/* Quiz */
+.q { margin: 1.4rem 0; }
+.q p.prompt { font-weight: 600; }
+.q button {
+  display: block; width: 100%; text-align: left; margin: .35rem 0; padding: .55rem .8rem;
+  font: inherit; font-size: .95rem; background: #fff; color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 4px; cursor: pointer;
+}
+.q button:hover { border-color: var(--muted); }
+.q button:focus-visible, .lab button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q button.right { border-color: var(--ok); background: #eef6ef; }
+.q button.wrong { border-color: var(--ko); background: #fbeeec; }
+.q .fb { font-size: .9rem; min-height: 1.2em; }
+.q .fb.ok { color: var(--ok); }
+.q .fb.ko { color: var(--ko); }
+
+/* Exercice */
+.lab textarea {
+  width: 100%; min-height: 11rem; padding: .8rem; border: 1px solid var(--rule); border-radius: 4px;
+  background: #fff; color: var(--ink); line-height: 1.45;
+}
+.lab button.run {
+  margin-top: .6rem; padding: .5rem 1rem; font: inherit; font-size: .95rem;
+  background: var(--ink); color: var(--paper); border: 0; border-radius: 4px; cursor: pointer;
+}
+.lab ul.checks { list-style: none; padding: 0; font-size: .92rem; }
+.lab ul.checks li::before { margin-right: .5rem; }
+.lab ul.checks li.ok { color: var(--ok); }
+.lab ul.checks li.ok::before { content: "✓"; }
+.lab ul.checks li.ko { color: var(--ko); }
+.lab ul.checks li.ko::before { content: "✗"; }
+
+footer.nav { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .9rem; color: var(--muted); }
+
+/* ---------- Fiches de référence : thème sombre dense ---------- */
+body.sheet {
+  --ink: #e8e4dc; --muted: #a39d93; --paper: #16181c; --rule: #2e323a;
+  --accent: #e3925f; --code-bg: #22262d;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.45;
+}
+body.sheet main { max-width: 62rem; padding: 2rem 1.5rem; }
+body.sheet h1 { font-size: 1.6rem; }
+body.sheet h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-top: 1.6rem; }
+body.sheet .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+body.sheet table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+body.sheet th, body.sheet td { text-align: left; padding: .3rem .4rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+body.sheet th { color: var(--muted); font-weight: 500; }
+
+@media (max-width: 720px) { body.sheet .grid { grid-template-columns: 1fr; } }
+
+@media print {
+  body { font-size: 11pt; }
+  .quiz, .lab, footer.nav { display: none; }
+  body.sheet { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 9pt; }
+}

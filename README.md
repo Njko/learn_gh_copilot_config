@@ -1,6 +1,6 @@
 # Cadrer un agent GitHub Copilot par sa configuration
 
-Tuto construit avec le skill `/teach` : comment rendre une tâche Copilot (ici un audit Green IT) reproductible grâce aux fichiers de configuration et aux options du CLI, sans passer par les primitives.
+Tuto construit avec le skill `/teach` : comment rendre GitHub Copilot prévisible pour industrialiser un process grâce aux fichiers de configuration et aux options du CLI, sans passer par les primitives.
 
 - [MISSION.md](MISSION.md) : pourquoi ce tuto, et à quoi on reconnaît la réussite
 - [RESOURCES.md](RESOURCES.md) : sources officielles utilisées

@@ -3,7 +3,8 @@
 - Nicolas apprend en partie à la voix : garder les leçons courtes, une idée par leçon.
 - Il a déjà des cheat sheets Copilot (CLI, primitives) au format sombre, dense, imprimable : les fiches de référence suivent ce style.
 - Langue : français pour tout le contenu.
-- Le fil rouge est l'audit Green IT ; chaque leçon ajoute un levier à la commande d'audit.
+- Leçons génériques : une tâche récurrente qu'on industrialise. L'audit Green IT n'est qu'un exemple parmi d'autres (revue, rapport…), jamais le sujet.
+- Ton des introductions : accrocheur, centré sur « rendre Copilot prévisible ».
 
 ## Règles des quiz (demandées par Nicolas)
 - Toutes les réponses d'une question ont à peu près la même longueur, la bonne comprise : jamais de réponse plus détaillée que les autres.

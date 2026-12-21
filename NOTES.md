@@ -5,6 +5,11 @@
 - Langue : français pour tout le contenu.
 - Le fil rouge est l'audit Green IT ; chaque leçon ajoute un levier à la commande d'audit.
 
+## Règles des quiz (demandées par Nicolas)
+- Toutes les réponses d'une question ont à peu près la même longueur, la bonne comprise : jamais de réponse plus détaillée que les autres.
+- Réponses courtes : quelques mots, pas de phrases longues. L'explication va dans le retour affiché après le clic, pas dans la réponse.
+- La position de la bonne réponse ne doit rien révéler : `assets/quiz.js` mélange les réponses à chaque chargement, et dans le HTML on varie aussi la position d'une question à l'autre.
+
 ## Plan prévisionnel (5 leçons, ajustable)
 1. Les couches de config du CLI : `settings.json` utilisateur / dépôt / local, `model`, `effortLevel`, ordre de priorité.
 2. Le mode non interactif et les outils : `-p`, `-s`, `--available-tools`, `--allow-tool`, `--deny-tool`.

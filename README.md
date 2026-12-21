@@ -8,3 +8,5 @@ Tuto construit avec le skill `/teach` : comment rendre une tâche Copilot (ici u
 - `reference/` : les fiches de référence
 - `learning-records/` : ce qui est acquis, pour choisir la leçon suivante
 - `assets/` : style et composants partagés
+
+Version en ligne : https://njko.github.io/learn_gh_copilot_config/

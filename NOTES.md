@@ -14,3 +14,4 @@
 
 ## Git
 - Pousser toutes les modifications directement sur `main`, sans branche, tant que Nicolas ne demande pas autre chose.
+- Chaque nouvelle leçon ou fiche doit être ajoutée au sommaire `index.html` (page d'accueil GitHub Pages).

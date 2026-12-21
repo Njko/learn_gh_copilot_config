@@ -35,8 +35,8 @@
 </ul>
 <p>Fixer ces deux valeurs, c'est le premier pas vers un résultat reproductible : un modèle épinglé ne change pas d'une exécution à l'autre, et un effort fixé garde le coût dans une fourchette stable.</p>
 
-<h2>Sept couches, la dernière gagne</h2>
-<p>Le CLI empile les réglages dans cet ordre. Chaque couche écrase la précédente (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">doc, section « Configuration file settings »</a>) :</p>
+<h2>Un même réglage à plusieurs endroits : qui a le dernier mot ?</h2>
+<p>Le modèle ou l'effort peuvent être définis à plusieurs endroits : sur ton poste, dans le dépôt, dans l'environnement, dans la commande elle-même. Quand ces valeurs se contredisent, c'est la plus proche du lancement qui l'emporte. Voici l'ordre, du plus faible au plus fort (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">doc, section « Configuration file settings »</a>) :</p>
 <ol class="ladder">
   <li>Valeurs par défaut <span class="note">effort = medium</span></li>
   <li>Réglages gérés par la DSI (MDM) <span class="note">politique du poste</span></li>
@@ -59,7 +59,7 @@
   "model": "claude-sonnet-4.5",   // exemple : épingle un modèle précis, jamais "auto"
   "effortLevel": "low"            // tâche répétitive : peu de réflexion, coût plus stable
 }</code></pre>
-<p>Tout le monde récupère ce cadre avec un simple <code>git pull</code>. Et dans le pipeline, comme le dossier n'est peut-être pas approuvé, on répète le modèle en flag ou en variable : la couche 6 ou 7 gagne de toute façon.</p>
+<p>Tout le monde récupère ce cadre avec un simple <code>git pull</code>. Et dans le pipeline, comme le dossier n'est peut-être pas approuvé, on répète le modèle en flag ou en variable : ils ont le dernier mot de toute façon.</p>
 <p class="aside">Le nom du modèle est un exemple tiré de la doc. Choisis celui que ton organisation autorise.</p>
 
 <h2>À toi : quatre questions</h2>

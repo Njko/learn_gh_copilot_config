@@ -4,6 +4,7 @@
 - Il a déjà des cheat sheets Copilot (CLI, primitives) au format sombre, dense, imprimable : les fiches de référence suivent ce style.
 - Langue : français pour tout le contenu.
 - Leçons génériques : une tâche récurrente qu'on industrialise. L'audit Green IT n'est qu'un exemple parmi d'autres (revue, rapport…), jamais le sujet.
+- Ne jamais mentionner le SDK Copilot dans les leçons : le public ne le connaît pas, ça embrouille.
 - Ton des introductions : accrocheur, centré sur « rendre Copilot prévisible ».
 
 ## Règles des quiz (demandées par Nicolas)

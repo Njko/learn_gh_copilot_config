@@ -12,11 +12,10 @@ Copilot improvise très bien, mais un process industrialisé demande l'inverse :
 ## Constraints
 - Équipe sur Azure DevOps ; GitHub Actions seulement plus tard. Doit marcher en local d'abord.
 - Outils utilisés dans l'équipe : Copilot CLI, VS Code, Copilot App. Rester transverse, ne pas s'enfermer dans les réglages VS Code.
-- Pas de code avec le SDK Copilot : uniquement des fichiers de configuration et des options en ligne de commande.
+- Uniquement des fichiers de configuration et des options en ligne de commande : pas de code.
 - Le tuto est public (GitHub Pages) : leçons génériques, sans contexte propre à une entreprise.
 
 ## Out of scope
 - Les primitives (instructions, prompts, agents, skills), déjà maîtrisées.
 - Les hooks, déjà vus avec l'équipe (on peut s'y référer sans les réenseigner).
 - Les réglages propres à VS Code.
-- Le SDK Copilot.

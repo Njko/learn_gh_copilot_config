@@ -28,11 +28,12 @@
 <p class="aside">L'ancien <code>config.json</code> ne contient plus que l'état de l'application (connexion, plugins installés…). Les réglages qu'on édite à la main vivent dans <code>settings.json</code>.</p>
 
 <h2>Deux clés qui rendent Copilot prévisible</h2>
+<p>Dans <code>settings.json</code>, deux clés décident du modèle qui travaille et de la quantité de réflexion qu'il s'autorise :</p>
 <ul>
   <li><code>model</code> : le modèle par défaut. La valeur <code>"auto"</code> laisse Copilot choisir.</li>
   <li><code>effortLevel</code> : l'effort de réflexion, parmi <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>. Par défaut, <code>medium</code>.</li>
 </ul>
-<p>Pour une tâche industrialisée, ce sont les deux premiers leviers : un effort fixé limite la quantité de réflexion, donc le coût, et un modèle épinglé évite qu'il change d'une session à l'autre.</p>
+<p>Fixer ces deux valeurs, c'est le premier pas vers un résultat reproductible : un modèle épinglé ne change pas d'une exécution à l'autre, et un effort fixé garde le coût dans une fourchette stable.</p>
 
 <h2>Sept couches, la dernière gagne</h2>
 <p>Le CLI empile les réglages dans cet ordre. Chaque couche écrase la précédente (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference">doc, section « Configuration file settings »</a>) :</p>

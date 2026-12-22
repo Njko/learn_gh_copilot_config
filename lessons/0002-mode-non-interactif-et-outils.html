@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 2 · Lancer Copilot sans surveillance</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+
+<p class="kicker">Cadrer un agent Copilot par sa config · Leçon 2 sur 5</p>
+<h1>Lancer Copilot sans surveillance, avec les bons outils</h1>
+
+<p class="lede">Dans un script, personne n'est là pour répondre « oui, tu peux ». Il faut donc décider avant le lancement ce que Copilot a le droit de faire. Moins il a d'outils, moins il a de façons différentes de s'y prendre : c'est aussi ce qui le rend prévisible.</p>
+
+<div class="win">
+  <strong>Ce que tu sauras faire à la fin :</strong> écrire une commande <code>copilot</code> qui tourne seule, avec une liste d'outils fermée et un plafond de dépense.
+</div>
+
+<h2>Une question, une réponse, et c'est fini</h2>
+<p>Trois options transforment la conversation en commande (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference">doc</a>) :</p>
+<ul>
+  <li><code>-p "…"</code> : exécute ce prompt, puis rend la main.</li>
+  <li><code>-s</code> : n'affiche que la réponse, sans les statistiques. On peut donc l'envoyer dans un fichier.</li>
+  <li><code>--no-ask-user</code> : retire à l'agent l'outil qui lui sert à te poser des questions.</li>
+</ul>
+<pre><code>copilot -p "Résume ce dépôt" -s --no-ask-user &gt; resume.md</code></pre>
+
+<h2>Voir un outil et avoir le droit de s'en servir</h2>
+<p>Ce sont deux réglages différents, et on les confond facilement (<a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools">doc</a>). Imagine un atelier :</p>
+<ul>
+  <li><strong><code>--available-tools</code> choisit ce qui est posé sur l'établi.</strong> Un outil absent de la liste n'existe pas pour l'agent.</li>
+  <li><strong><code>--allow-tool</code> donne la permission de s'en servir sans demander.</strong> Il ne fait pas revenir un outil absent de l'établi.</li>
+  <li><strong><code>--deny-tool</code> interdit.</strong> Il l'emporte toujours, même face à <code>--allow-all</code>.</li>
+</ul>
+<p>Lire les fichiers du dossier courant ne demande pas de permission. Modifier un fichier ou lancer une commande, si, sauf les commandes que le CLI reconnaît comme de la simple lecture.</p>
+
+<h3>Les deux listes n'utilisent pas les mêmes noms</h3>
+<ul>
+  <li><code>--available-tools</code> attend des <strong>noms d'outils</strong> : <code>view</code> (lire), <code>grep</code> et <code>glob</code> (chercher), <code>create</code> et <code>edit</code> (écrire), <code>bash</code> ou <code>powershell</code> (commandes).</li>
+  <li><code>--allow-tool</code> et <code>--deny-tool</code> attendent des <strong>types d'action</strong>, avec une précision entre parenthèses : <code>write(rapport.md)</code>, <code>shell(npm test)</code>, <code>shell(git:*)</code>.</li>
+</ul>
+
+<h2>Le piège : un refus ne fait pas échouer la commande</h2>
+<p>En mode <code>-p</code>, toute action qui demanderait une permission est refusée d'office. Mais l'agent continue sans elle et répond quand même.</p>
+<p>Exemple : on lui demande de lancer les tests et on oublie <code>--allow-tool='shell(npm test)'</code>. Les tests ne tournent pas, l'agent rédige sa réponse, et la commande se termine avec le code 0. Ton pipeline est vert alors que rien n'a été testé.</p>
+<p><strong>Le bon réflexe :</strong> autoriser précisément ce dont la tâche a besoin, puis vérifier le résultat produit, pas seulement le code de sortie.</p>
+<p class="aside">Comportement observé avec le Copilot CLI 1.0.129 et un modèle simulé. À revérifier si ta version est différente.</p>
+
+<h2>Fixer un plafond de dépense</h2>
+<p><code>--max-ai-credits</code> limite les crédits IA d'une exécution (<a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/set-session-limit">doc</a>). Un crédit vaut 0,01 $, et le minimum est de 30.</p>
+<p>C'est un plafond souple : une réponse déjà commencée va jusqu'au bout, donc le total peut dépasser un peu. Et c'est un maximum, pas un coût fixe : deux exécutions peuvent coûter des montants différents sous la même limite.</p>
+
+<h2>La commande complète</h2>
+<p>Pour une tâche qui lit un dépôt et produit un rapport :</p>
+<pre><code>copilot -p "Analyse le dépôt et rédige le rapport" \
+  --model=claude-sonnet-4.5 \
+  --effort=low \
+  --available-tools='view,grep,glob' \
+  --max-ai-credits=60 \
+  --no-ask-user \
+  -s &gt; rapport.md</code></pre>
+<p>L'agent ne peut que lire et chercher. C'est le terminal qui écrit <code>rapport.md</code>, pas lui : aucune permission d'écriture à donner.</p>
+<p>Si la tâche doit aussi lancer les tests, on ajoute l'outil <em>et</em> la permission :</p>
+<pre><code>  --available-tools='view,grep,glob,bash' \
+  --allow-tool='shell(npm test)' \</code></pre>
+<p class="aside">Sous Windows, remplace <code>bash</code> par <code>powershell</code>. Le nom du modèle est un exemple : choisis celui que ton organisation autorise.</p>
+
+<h2>À toi : quatre questions</h2>
+<div class="quiz">
+
+  <div class="q" data-answer="b"
+       data-why-ok="Oui : l'outil bash n'est pas sur l'établi, la permission ne le fait pas revenir."
+       data-why-ko="Non : bash n'est pas dans la liste des outils disponibles, et --allow-tool ne le fait pas revenir.">
+    <p class="prompt">1. Tu passes <code>--available-tools='view,grep'</code> et <code>--allow-tool='shell(npm test)'</code>. Que deviennent les tests ?</p>
+    <button data-k="a">ils tournent seuls</button>
+    <button data-k="b">ils ne tournent pas</button>
+    <button data-k="c">ils tournent deux fois</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="c"
+       data-why-ok="Exact : une interdiction l'emporte sur toutes les autorisations."
+       data-why-ko="Non : --deny-tool l'emporte toujours, même face à --allow-all.">
+    <p class="prompt">2. Tu combines <code>--allow-all</code> et <code>--deny-tool='shell(git push)'</code>. Que se passe-t-il pour <code>git push</code> ?</p>
+    <button data-k="a">il est autorisé</button>
+    <button data-k="b">il est confirmé</button>
+    <button data-k="c">il est interdit</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="a"
+       data-why-ok="Oui : l'agent continue sans l'outil et la commande se termine normalement. D'où l'intérêt de vérifier le résultat."
+       data-why-ko="Non : le refus est automatique, l'agent continue sans l'outil et la commande se termine normalement.">
+    <p class="prompt">3. En mode <code>-p</code>, une action nécessaire n'est pas autorisée. Que fait Copilot ?</p>
+    <button data-k="a">il continue sans elle</button>
+    <button data-k="b">il attend ta réponse</button>
+    <button data-k="c">il s'arrête en erreur</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="b"
+       data-why-ok="C'est ça : une limite haute, et souple. Le coût réel varie en dessous."
+       data-why-ko="Non : c'est une limite haute, et souple. Le coût réel varie d'une exécution à l'autre.">
+    <p class="prompt">4. Que garantit <code>--max-ai-credits=60</code> ?</p>
+    <button data-k="a">un coût identique</button>
+    <button data-k="c">un coût minimal</button>
+    <button data-k="b">un coût plafonné</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+</div>
+
+<h2>À toi : écris la commande</h2>
+<div class="lab">
+  <p>Ta tâche : relire la documentation d'un dépôt et écrire une synthèse dans <code>synthese.md</code>. L'agent ne doit rien modifier ni rien exécuter, et la dépense doit être plafonnée. Complète la commande, puis clique sur « Vérifier ».</p>
+  <textarea id="cmd" spellcheck="false" aria-label="Commande copilot à compléter">copilot -p "Relis la documentation et rédige une synthèse" \
+  </textarea>
+  <button class="run" id="check">Vérifier</button>
+  <ul class="checks" id="out" aria-live="polite"></ul>
+</div>
+
+<h2>Pour aller plus loin</h2>
+<p><strong>Source principale :</strong> <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools">GitHub Docs, la page sur l'autorisation des outils</a>. Dans ton terminal, <code>copilot help permissions</code> donne les règles exactes de ta version.</p>
+<p>La fiche qui résume tout ça : <a href="../reference/commande-et-outils.html">Commande non interactive et outils</a>.</p>
+<p>Un point pas clair, un doute sur ton cas ? Pose-moi la question : je suis là pour ça.</p>
+
+<footer class="nav">
+  <a href="0001-couches-de-config.html">Leçon 1 : les couches de configuration</a> · <a href="../index.html">Sommaire</a><br>
+  Leçon suivante : obtenir une sortie de même structure à chaque exécution. À venir.
+</footer>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  var READ_ONLY = ["view", "grep", "rg", "glob"];
+  function item(ok, text) {
+    var li = document.createElement("li");
+    li.className = ok ? "ok" : "ko";
+    li.textContent = text;
+    return li;
+  }
+  // Valeur d'une option, écrite --nom=valeur ou --nom valeur, avec ou sans guillemets.
+  function opt(cmd, name) {
+    var m = cmd.match(new RegExp("(?:^|\\s)" + name + "(?:=|\\s+)(?:'([^']*)'|\"([^\"]*)\"|([^\\s'\"]+))"));
+    return m ? (m[1] || m[2] || m[3] || "") : null;
+  }
+  document.getElementById("check").addEventListener("click", function () {
+    var out = document.getElementById("out");
+    out.innerHTML = "";
+    var add = function (ok, yes, no) { out.appendChild(item(ok, ok ? yes : no)); };
+    var cmd = document.getElementById("cmd").value.replace(/\\\s*\n/g, " ");
+    // On retire le texte du prompt pour ne pas y chercher des options.
+    var flags = cmd.replace(/(\s(?:-p|--prompt))(?:=|\s+)(?:"[^"]*"|'[^']*')/, "$1 PROMPT");
+
+    add(/^\s*copilot\s/.test(flags) && /\s(?:-p|--prompt)\s/.test(flags),
+      "Le prompt est passé en mode non interactif.", "Il manque copilot -p \"…\" : sans lui, le CLI ouvre une conversation.");
+    add(/\s(?:-s|--silent)(?=\s|$)/.test(flags),
+      "Seule la réponse sort de la commande.", "Il manque -s : les statistiques finiraient dans la synthèse.");
+    add(/\s--no-ask-user(?=\s|$)/.test(flags),
+      "L'agent ne posera pas de question.", "Il manque --no-ask-user : personne ne sera là pour répondre.");
+    add(!!opt(flags, "--model") && opt(flags, "--model") !== "auto",
+      "Le modèle est épinglé.", "Épingle un modèle précis avec --model (leçon 1).");
+    add(!!opt(flags, "--(?:reasoning-)?effort"),
+      "L'effort est fixé.", "Fixe l'effort de réflexion avec --effort (leçon 1).");
+
+    var tools = opt(flags, "--available-tools");
+    if (!tools) {
+      add(false, "", "Il manque --available-tools : l'agent voit tous les outils.");
+    } else {
+      var extra = tools.split(",").map(function (t) { return t.trim(); })
+        .filter(function (t) { return t && READ_ONLY.indexOf(t) < 0; });
+      add(!extra.length, "L'agent ne voit que des outils de lecture.",
+        "À retirer de la liste, ou nom non reconnu ici : " + extra.join(", ") + ". Lecture seule : view, grep, glob.");
+    }
+    if (/\s--(?:allow-all(?:-tools)?|yolo)(?=[\s=]|$)/.test(flags)) {
+      add(false, "", "Retire l'autorisation générale : cette tâche n'a besoin d'aucune permission.");
+    }
+    var cap = opt(flags, "--max-ai-credits");
+    if (cap === null) {
+      add(false, "", "Il manque --max-ai-credits : la dépense n'est pas plafonnée.");
+    } else {
+      add(/^\d+(\.\d+)?$/.test(cap) && Number(cap) >= 30,
+        "La dépense est plafonnée à " + cap + " crédits.", "Le plafond doit être un nombre d'au moins 30.");
+    }
+    add(/>\s*(?:\.\/)?synthese\.md(?=\s|$)/.test(flags),
+      "Le terminal écrit synthese.md.", "Termine par > synthese.md : c'est le terminal qui écrit le fichier.");
+  });
+})();
+</script>
+</body>
+</html>

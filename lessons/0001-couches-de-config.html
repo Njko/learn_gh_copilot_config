@@ -15,7 +15,7 @@
 <p class="lede">Copilot sait très bien improviser. Pour industrialiser un process, on veut l'inverse : qu'il fasse la même chose, de la même façon, à chaque exécution. Ça ne se joue pas dans le prompt, mais dans la configuration. Première étape : savoir <em>où</em> poser le cadre (modèle, effort de réflexion) et quelle couche l'emporte quand deux réglages se contredisent.</p>
 
 <div class="win">
-  <strong>Ce que tu sauras faire à la fin :</strong> écrire le fichier <code>.github/copilot/settings.json</code> d\'un dépôt, qui impose le même modèle et le même effort à toute l\'équipe, et prévoir ce qui peut l\'écraser.
+  <strong>Ce que tu sauras faire à la fin :</strong> écrire le fichier <code>.github/copilot/settings.json</code> d'un dépôt, qui impose le même modèle et le même effort à toute l'équipe, et prévoir ce qui peut l'écraser.
 </div>
 
 <h2>Un dossier commun côté poste : <code>~/.copilot</code></h2>
@@ -31,7 +31,7 @@
 <p>Dans <code>settings.json</code>, deux clés décident du modèle qui travaille et de la quantité de réflexion qu'il s'autorise :</p>
 <ul>
   <li><code>model</code> : le modèle par défaut. La valeur <code>"auto"</code> laisse Copilot choisir.</li>
-  <li><code>effortLevel</code> : l'effort de réflexion, parmi <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>. Par défaut, <code>medium</code>.</li>
+  <li><code>effortLevel</code> : l'effort de réflexion, par exemple <code>low</code>, <code>medium</code> ou <code>high</code>. Les niveaux proposés et la valeur par défaut dépendent du modèle ; c'est <code>medium</code> pour la plupart.</li>
 </ul>
 <p>Fixer ces deux valeurs, c'est le premier pas vers un résultat reproductible : un modèle épinglé ne change pas d'une exécution à l'autre, et un effort fixé garde le coût dans une fourchette stable.</p>
 
@@ -158,14 +158,15 @@ steps:
 <p>Un point pas clair, un doute sur ton cas ? Pose-moi la question : je suis là pour ça.</p>
 
 <footer class="nav">
-  Leçon suivante : le mode non interactif et les outils autorisés (<code>-p</code>, <code>--available-tools</code>, <code>--deny-tool</code>). Elle arrive à la prochaine séance.
+  <a href="../index.html">Sommaire</a><br>
+  Leçon suivante : <a href="0002-mode-non-interactif-et-outils.html">lancer Copilot sans surveillance, avec les bons outils</a>.
 </footer>
 
 </main>
 <script src="../assets/quiz.js"></script>
 <script>
 (function () {
-  var EFFORTS = ["low", "medium", "high", "xhigh"];
+  var EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
   var KNOWN = ["$schema", "model", "effortLevel", "deniedUrls", "hooks"];
   function stripComments(s) {
     return s.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, function (m, str) { return str || ""; });
@@ -197,9 +198,9 @@ steps:
     }
     var e = data.effortLevel;
     if (e === undefined) {
-      out.appendChild(item(false, "Il manque \"effortLevel\" : on retombe sur la valeur par défaut, medium."));
+      out.appendChild(item(false, "Il manque \"effortLevel\" : on retombe sur la valeur par défaut du modèle, souvent medium."));
     } else if (EFFORTS.indexOf(e) < 0) {
-      out.appendChild(item(false, "effortLevel doit valoir low, medium, high ou xhigh."));
+      out.appendChild(item(false, "effortLevel doit valoir none, minimal, low, medium, high, xhigh ou max."));
     } else {
       out.appendChild(item(true, "Effort fixé à " + e + "."));
     }

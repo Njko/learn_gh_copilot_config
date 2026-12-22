@@ -15,9 +15,12 @@
 ## Plan prévisionnel (5 leçons, ajustable)
 1. Les couches de config du CLI : `settings.json` utilisateur / dépôt / local, `model`, `effortLevel`, ordre de priorité.
 2. Le mode non interactif et les outils : `-p`, `-s`, `--available-tools`, `--allow-tool`, `--deny-tool`.
-3. Une sortie identique à chaque fois : format imposé, `--share`, mesurer le coût, limites du déterminisme.
+3. Une sortie identique à chaque fois : format imposé, `--share`, mesurer le coût avec `--usage-output-file` (tokens et crédits), limites du déterminisme.
 4. Les serveurs MCP partagés : `mcp-config.json`, désactiver ce qui n'est pas utile.
 5. Passer en pipeline Azure DevOps, et ouverture vers `gh aw` pour GitHub Actions.
+
+## Vérifications
+- Tester les commandes citées avec le vrai CLI (`copilot help`, et modèle simulé via `COPILOT_PROVIDER_BASE_URL`) avant de publier. Leçon 2 vérifiée avec la version 1.0.129.
 
 ## Git
 - Pousser toutes les modifications directement sur `main`, sans branche, tant que Nicolas ne demande pas autre chose.

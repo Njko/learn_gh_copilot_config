@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche · Commande non interactive et outils</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body class="sheet">
+<main>
+<p class="kicker">Fiche de référence · Cadrer un agent Copilot par sa config</p>
+<h1>Commande non interactive et outils</h1>
+
+<div class="grid">
+<section>
+<h2>Options de lancement</h2>
+<table>
+  <tr><th>Option</th><th>Effet</th></tr>
+  <tr><td><code>-p "…"</code></td><td>Exécute le prompt, puis rend la main.</td></tr>
+  <tr><td><code>-s</code></td><td>N'affiche que la réponse.</td></tr>
+  <tr><td><code>--no-ask-user</code></td><td>Retire l'outil de question à l'utilisateur.</td></tr>
+  <tr><td><code>--model</code></td><td>Épingle le modèle.</td></tr>
+  <tr><td><code>--effort</code></td><td>Fixe l'effort de réflexion.</td></tr>
+  <tr><td><code>--max-ai-credits</code></td><td>Plafond souple de crédits IA. Minimum 30. Un crédit = 0,01 $.</td></tr>
+</table>
+
+<h2>Outils : trois réglages</h2>
+<table>
+  <tr><th>Option</th><th>Effet</th></tr>
+  <tr><td><code>--available-tools</code></td><td>Seuls outils visibles par l'agent.</td></tr>
+  <tr><td><code>--allow-tool</code></td><td>Permission sans demander. Ne rend pas visible un outil absent.</td></tr>
+  <tr><td><code>--deny-tool</code></td><td>Interdiction. L'emporte toujours.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Noms pour <code>--available-tools</code></h2>
+<table>
+  <tr><td>Lire</td><td><code>view</code></td></tr>
+  <tr><td>Chercher</td><td><code>grep</code> · <code>glob</code></td></tr>
+  <tr><td>Écrire</td><td><code>create</code> · <code>edit</code> · <code>apply_patch</code></td></tr>
+  <tr><td>Commandes</td><td><code>bash</code> · <code>powershell</code></td></tr>
+  <tr><td>Web</td><td><code>web_fetch</code></td></tr>
+</table>
+
+<h2>Règles pour <code>--allow-tool</code> et <code>--deny-tool</code></h2>
+<table>
+  <tr><td><code>shell(npm test)</code></td><td>Cette commande.</td></tr>
+  <tr><td><code>shell(git:*)</code></td><td>Toutes les commandes <code>git</code>.</td></tr>
+  <tr><td><code>write(rapport.md)</code></td><td>Tout fichier de ce nom, quel que soit le dossier.</td></tr>
+  <tr><td><code>write(reports/**)</code></td><td>Tout fichier sous <code>reports</code>.</td></tr>
+  <tr><td><code>read(.env)</code></td><td>Lecture de ce fichier, utile avec <code>--deny-tool</code>.</td></tr>
+  <tr><td><code>url(github.com)</code></td><td>Accès à ce domaine.</td></tr>
+</table>
+
+<h2>À ne pas oublier</h2>
+<table>
+  <tr><td>Refus en mode <code>-p</code></td><td>Une action non autorisée est refusée, l'agent continue, et le code de sortie peut rester à 0. Vérifier le résultat produit.</td></tr>
+  <tr><td>Aide intégrée</td><td><code>copilot help permissions</code></td></tr>
+</table>
+</section>
+</div>
+
+<h2>Modèle : analyse en lecture seule</h2>
+<pre><code>copilot -p "&lt;ta tâche&gt;" --model=&lt;modèle-épinglé&gt; --effort=low \
+  --available-tools='view,grep,glob' --max-ai-credits=60 \
+  --no-ask-user -s &gt; rapport.md</code></pre>
+
+<p class="aside">Sources : <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools">autorisation des outils</a>, <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference">mode non interactif</a>, <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/set-session-limit">plafond de crédits</a>, et l'aide intégrée du CLI 1.0.129. Retour à la <a href="../lessons/0002-mode-non-interactif-et-outils.html">leçon 2</a>.</p>
+</main>
+</body>
+</html>

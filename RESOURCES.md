@@ -10,6 +10,8 @@
   Installation (`npm install -g @github/copilot`, Node.js 22+) et authentification par jeton (`COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`). Use for : préparer un agent de build.
 - [Doc GitHub : Allowing tools](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools)
   Syntaxe des filtres d'outils, `--available-tools` vs `--allow-tool`, règle « deny gagne toujours ». Use for : restreindre ce que l'agent peut faire.
+- [Doc GitHub : Setting an AI credit session limit](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/set-session-limit)
+  Plafond souple de dépense par session, `--max-ai-credits` et `/limits`. Use for : borner le coût d'une exécution.
 - [Doc GitHub : Copilot CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
   Liste complète des flags, dont `--model`, `--max-autopilot-continues`, `--disable-builtin-mcps`. Use for : borner le nombre de tours en autopilot.
 - [Doc VS Code : Migrate Copilot customizations](https://code.visualstudio.com/docs/agent-customization/migrate-customizations)

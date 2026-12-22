@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 3 · Obtenir la même structure à chaque exécution</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+
+<p class="kicker">Cadrer un agent Copilot par sa config · Leçon 3 sur 5</p>
+<h1>Obtenir la même structure à chaque exécution</h1>
+
+<p class="lede">Lundi, le rapport a cinq sections et un tableau. Mardi, trois paragraphes et une conclusion inattendue. Impossible de les comparer, encore moins de les traiter par un script. La solution tient en trois gestes : donner un modèle à remplir, vérifier qu'il est respecté, mesurer ce que ça coûte.</p>
+
+<div class="win">
+  <strong>Ce que tu sauras faire à la fin :</strong> écrire un modèle de rapport que Copilot remplit, et faire échouer la commande quand il ne le respecte pas.
+</div>
+
+<h2>Ce qu'on peut stabiliser, et ce qu'on ne peut pas</h2>
+<p>Un modèle de langage ne redonne pas forcément le même texte deux fois, même avec les mêmes réglages. Le CLI n'a pas d'option pour l'imposer.</p>
+<ul>
+  <li><strong>On peut imposer la structure :</strong> les mêmes titres, dans le même ordre, avec les mêmes valeurs possibles. Et on peut la contrôler.</li>
+  <li><strong>On peut resserrer le contenu et le coût,</strong> avec tout ce qu'on a fixé dans les leçons 1 et 2.</li>
+  <li><strong>On ne peut pas garantir</strong> les mêmes phrases, ni le même nombre de tokens.</li>
+</ul>
+
+<h2>Geste 1 : donner un modèle à remplir</h2>
+<p>« Fais un rapport structuré » laisse Copilot inventer la structure. On la fixe plutôt dans un fichier du dépôt, relu et versionné comme du code :</p>
+<pre><code># Rapport d'analyse
+
+## Résumé
+Trois phrases maximum.
+
+## Constats
+Une ligne par constat, du plus grave au plus léger, 10 au maximum :
+- [critique | majeur | mineur] chemin/du/fichier : constat en une phrase
+S'il n'y en a pas, écrire « Aucun ».
+
+## Verdict
+Un seul mot : conforme ou non-conforme.</code></pre>
+<p>Quatre choses rendent ce modèle solide :</p>
+<ul>
+  <li><strong>Des titres fixes</strong>, à recopier tels quels.</li>
+  <li><strong>Des valeurs fermées</strong> : « critique, majeur ou mineur », pas « indique la gravité ».</li>
+  <li><strong>Des limites</strong> : 10 constats, trois phrases. La longueur de la réponse pèse sur le coût.</li>
+  <li><strong>Une règle pour le vide</strong> : sans elle, une section sans résultat a toutes les chances de disparaître.</li>
+</ul>
+<p>On cite ensuite le fichier dans le prompt avec <code>@</code> (<a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference">doc</a>) :</p>
+<pre><code>copilot -p "Analyse le dépôt et remplis @docs/modele-rapport.md. \
+Garde les titres tels quels. N'écris rien avant ni après le rapport." \
+  --model=claude-sonnet-4.5 --effort=low \
+  --available-tools='view,grep,glob' \
+  --max-ai-credits=60 --no-ask-user --no-custom-instructions \
+  --usage-output-file=usage.json \
+  -s &gt; rapport.md</code></pre>
+<p class="aside">Deux options sont nouvelles. <code>--no-custom-instructions</code> ignore <code>AGENTS.md</code> et les fichiers du même genre : retire-la si ta tâche s'appuie dessus. <code>--usage-output-file</code> sert au geste 3. Garde aussi l'outil <code>view</code> : <code>@</code> indique le fichier à l'agent, qui doit encore l'ouvrir.</p>
+
+<h2>Geste 2 : vérifier, sans faire confiance</h2>
+<p>Le modèle est une consigne, pas une garantie. La vérification, elle, ne se fait pas avec de l'IA. Une ligne de Bash compare les titres du modèle et ceux du rapport :</p>
+<pre><code>diff &lt;(grep '^#' docs/modele-rapport.md) &lt;(grep '^#' rapport.md)</code></pre>
+<p>Si un titre manque, change ou n'est pas à sa place, <code>diff</code> l'affiche et renvoie une erreur. Le même fichier sert donc à la consigne et au contrôle.</p>
+<p>C'est aussi la réponse au piège de la leçon 2 : quand Copilot rend un rapport incomplet avec un code 0, c'est cette ligne qui fait échouer le pipeline.</p>
+<p class="aside">Ce contrôle porte sur la structure. Un rapport bien rangé peut contenir une erreur : la relecture humaine reste utile.</p>
+
+<h3>Le faux ami : <code>--output-format json</code></h3>
+<p>Cette option ne demande pas à Copilot de répondre en JSON. Elle affiche le journal de la session, un événement JSON par ligne. Pour obtenir une réponse en JSON, on décrit le JSON attendu dans le modèle, puis on le contrôle, par exemple avec <code>jq</code>.</p>
+
+<h2>Geste 3 : mesurer le coût réel</h2>
+<p><code>--usage-output-file</code> écrit les tokens et les crédits dans un fichier JSON, même avec <code>-s</code>. Pour lire les crédits consommés :</p>
+<pre><code>jq '.totalNanoAiu / 1e9' usage.json</code></pre>
+<p>Lance la tâche cinq fois sur le même dépôt et note les valeurs. Tu obtiens une fourchette, par exemple « entre 32 et 41 crédits ». C'est elle qu'on peut annoncer à une équipe, et elle aide à choisir le plafond : un peu au-dessus de la valeur haute, sans descendre sous le minimum de 30.</p>
+<p>Si la fourchette est large, regarde ce que l'agent a fait de différent. <code>--share=session.md</code> enregistre le déroulé de la session. Relis-le avant de le partager : il peut contenir des données sensibles.</p>
+<p class="aside">Les chiffres sont un exemple. Les crédits peuvent être absents selon ton abonnement : le champ <code>aiCreditsStatus</code> l'indique, et les tokens restent disponibles dans <code>modelMetrics</code>.</p>
+
+<h2>À toi : quatre questions</h2>
+<div class="quiz">
+
+  <div class="q" data-answer="c"
+       data-why-ok="Oui : la structure se fixe dans un modèle et se contrôle par un script."
+       data-why-ko="Non : le texte et les tokens varient. La structure, elle, se fixe et se contrôle.">
+    <p class="prompt">1. Entre deux exécutions, que peut-on vraiment imposer et vérifier ?</p>
+    <button data-k="a">les mêmes phrases</button>
+    <button data-k="b">les mêmes tokens</button>
+    <button data-k="c">les mêmes titres</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="a"
+       data-why-ok="Exact : c'est le journal de la session, un événement par ligne."
+       data-why-ko="Non : l'option affiche le journal de la session, un événement JSON par ligne. La réponse garde sa forme.">
+    <p class="prompt">2. Que produit <code>--output-format json</code> ?</p>
+    <button data-k="a">un journal en JSON</button>
+    <button data-k="b">un rapport en JSON</button>
+    <button data-k="c">un modèle en JSON</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="b"
+       data-why-ok="Oui : une valeur fermée se compare d'un rapport à l'autre."
+       data-why-ko="Non : cette consigne laisse le choix des mots. Une liste fermée se compare d'un rapport à l'autre.">
+    <p class="prompt">3. Quelle consigne donne les résultats les plus comparables ?</p>
+    <button data-k="a">« décris la gravité »</button>
+    <button data-k="b">« majeur ou mineur »</button>
+    <button data-k="c">« sois assez précis »</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="a"
+       data-why-ok="C'est ça : diff renvoie une erreur, donc l'étape échoue et le problème se voit."
+       data-why-ko="Non : diff compare et renvoie une erreur. Il ne corrige rien et ne relance rien.">
+    <p class="prompt">4. Il manque une section au rapport. Que fait la ligne <code>diff</code> ?</p>
+    <button data-k="b">elle ajoute la section</button>
+    <button data-k="a">elle renvoie une erreur</button>
+    <button data-k="c">elle relance la commande</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+</div>
+
+<h2>À toi : resserre ce modèle</h2>
+<div class="lab">
+  <p>Ce modèle de revue est trop vague. Réécris-le pour que deux rapports soient comparables, puis clique sur « Vérifier ».</p>
+  <textarea id="tpl" spellcheck="false" aria-label="Modèle de rapport à resserrer">Revue
+
+Fais un résumé du dépôt.
+Liste les problèmes importants avec leur gravité.
+Donne ton avis général.</textarea>
+  <button class="run" id="check">Vérifier</button>
+  <ul class="checks" id="out" aria-live="polite"></ul>
+  <p class="aside">Cette vérification cherche des indices simples, comme un nombre ou une liste de valeurs. Elle ne juge pas la qualité de ton modèle.</p>
+</div>
+
+<h2>Pour aller plus loin</h2>
+<p><strong>Source principale :</strong> <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference">GitHub Docs, le mode non interactif du Copilot CLI</a>. Dans ton terminal, <code>copilot help billing</code> explique le calcul des crédits et le fichier de mesure.</p>
+<p>La fiche qui résume tout ça : <a href="../reference/sortie-et-mesure.html">Sortie stable et mesure du coût</a>.</p>
+<p>Un point pas clair, un doute sur ton cas ? Pose-moi la question : je suis là pour ça.</p>
+<p class="aside">Options et contrôle essayés avec le Copilot CLI 1.0.129 et un modèle simulé.</p>
+
+<footer class="nav">
+  <a href="0002-mode-non-interactif-et-outils.html">Leçon 2 : lancer Copilot sans surveillance</a> · <a href="../index.html">Sommaire</a><br>
+  Leçon suivante : partager les serveurs MCP utiles et couper les autres. À venir.
+</footer>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  function item(ok, text) {
+    var li = document.createElement("li");
+    li.className = ok ? "ok" : "ko";
+    li.textContent = text;
+    return li;
+  }
+  document.getElementById("check").addEventListener("click", function () {
+    var out = document.getElementById("out");
+    out.innerHTML = "";
+    var add = function (ok, yes, no) { out.appendChild(item(ok, ok ? yes : no)); };
+    var t = document.getElementById("tpl").value;
+    var body = t.split("\n").filter(function (l) { return !/^#/.test(l); }).join("\n");
+    var h1 = (t.match(/^# \S.*$/gm) || []).length;
+    var h2 = (t.match(/^## \S.*$/gm) || []).length;
+    var num = "(?:\\d+|une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)";
+    var limit = new RegExp("(?:max(?:imum|i)?|au plus|pas plus de|limite)[^\\n]{0,25}" + num + "(?![a-zà-ÿ])|(?:^|[^a-zà-ÿ])" + num + "(?![a-zà-ÿ])[^\\n]{0,25}(?:max|au plus)", "im");
+
+    add(h1 === 1, "Un titre principal.", "Il faut un seul titre principal, écrit « # Titre ».");
+    add(h2 >= 2, h2 + " sections fixes.", "Il faut au moins deux sections, écrites « ## Titre » : ce sont elles que diff compare.");
+    add(/\S\s*\|\s*\S/.test(body) || /[a-zà-ÿ-]+ ou [a-zà-ÿ-]+/i.test(body),
+      "Une liste de valeurs fermées.", "Remplace « leur gravité » par des valeurs fermées, par exemple [majeur | mineur].");
+    add(limit.test(body), "Une limite de longueur.", "Ajoute une limite, par exemple « 5 constats au maximum ».");
+    add(/aucun|néant|rien à signaler|\bvide\b/i.test(body),
+      "Une règle quand il n'y a rien à dire.", "Précise quoi écrire quand une section est vide, par exemple « Aucun ».");
+  });
+})();
+</script>
+</body>
+</html>

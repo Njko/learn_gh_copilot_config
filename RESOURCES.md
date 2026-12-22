@@ -5,7 +5,7 @@
 - [Doc GitHub : Copilot CLI configuration directory](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference)
   Référence du dossier `~/.copilot` : `settings.json`, `mcp-config.json`, `permissions-config.json`, clés `model` et `effortLevel`, ordre de priorité utilisateur / dépôt / local / variables / flags. Use for : où poser chaque réglage, et qui gagne.
 - [Doc GitHub : Copilot CLI programmatic reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference)
-  Options du mode non interactif (`-p`, `-s`, `--allow-tool`, `--deny-tool`, `--allow-url`, `--share`) et variables d'environnement (`COPILOT_MODEL`, `COPILOT_HOME`). Use for : lancer l'audit en script ou en pipeline.
+  Options du mode non interactif (`-p`, `-s`, `--allow-tool`, `--deny-tool`, `--allow-url`, `--share`, `--output-format`, `@fichier`) et variables d'environnement (`COPILOT_MODEL`, `COPILOT_HOME`). Use for : lancer l'audit en script ou en pipeline.
 - [Doc GitHub : Installing GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)
   Installation (`npm install -g @github/copilot`, Node.js 22+) et authentification par jeton (`COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`). Use for : préparer un agent de build.
 - [Doc GitHub : Allowing tools](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools)

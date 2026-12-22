@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche · Sortie stable et mesure du coût</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body class="sheet">
+<main>
+<p class="kicker">Fiche de référence · Cadrer un agent Copilot par sa config</p>
+<h1>Sortie stable et mesure du coût</h1>
+
+<div class="grid">
+<section>
+<h2>Un bon modèle de sortie</h2>
+<table>
+  <tr><td>Titres fixes</td><td>À recopier tels quels, dans le même ordre.</td></tr>
+  <tr><td>Valeurs fermées</td><td><code>[critique | majeur | mineur]</code></td></tr>
+  <tr><td>Limites</td><td>« 10 constats au maximum »</td></tr>
+  <tr><td>Règle du vide</td><td>« S'il n'y en a pas, écrire Aucun »</td></tr>
+  <tr><td>Rien autour</td><td>« N'écris rien avant ni après le rapport »</td></tr>
+</table>
+
+<h2>Ce qui se garantit</h2>
+<table>
+  <tr><td>Structure</td><td>Oui, si un script la contrôle.</td></tr>
+  <tr><td>Coût</td><td>Une fourchette mesurée et un plafond souple.</td></tr>
+  <tr><td>Texte, tokens</td><td>Non, ils varient d'une exécution à l'autre.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Options</h2>
+<table>
+  <tr><td><code>@fichier</code></td><td>Cite un fichier dans le prompt. Garder l'outil <code>view</code> pour qu'il soit lu.</td></tr>
+  <tr><td><code>--no-custom-instructions</code></td><td>Ignore <code>AGENTS.md</code> et les fichiers du même genre.</td></tr>
+  <tr><td><code>--usage-output-file</code></td><td>Tokens et crédits dans un fichier JSON.</td></tr>
+  <tr><td><code>--share=session.md</code></td><td>Déroulé de la session. Peut contenir des données sensibles.</td></tr>
+  <tr><td><code>--output-format json</code></td><td>Journal de la session, un événement par ligne. Ne met pas la réponse en JSON.</td></tr>
+</table>
+
+<h2>Fichier de mesure</h2>
+<table>
+  <tr><td><code>totalNanoAiu</code></td><td>Diviser par 10⁹ pour avoir les crédits.</td></tr>
+  <tr><td><code>modelMetrics</code></td><td>Tokens par modèle : entrée, sortie, cache.</td></tr>
+  <tr><td><code>aiCreditsStatus</code></td><td>Dit si les crédits sont disponibles.</td></tr>
+</table>
+</section>
+</div>
+
+<h2>Contrôler, puis mesurer</h2>
+<pre><code># Erreur si les titres du rapport diffèrent de ceux du modèle (Bash)
+diff &lt;(grep '^#' docs/modele-rapport.md) &lt;(grep '^#' rapport.md)
+
+# Crédits consommés
+jq '.totalNanoAiu / 1e9' usage.json</code></pre>
+
+<p class="aside">Sources : <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference">mode non interactif</a>, et l'aide intégrée du CLI 1.0.129 (<code>copilot --help</code>, <code>copilot help billing</code>). Retour à la <a href="../lessons/0003-sortie-stable.html">leçon 3</a>.</p>
+</main>
+</body>
+</html>

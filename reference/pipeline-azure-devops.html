@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche · Pipeline Azure DevOps</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body class="sheet">
+<main>
+<p class="kicker">Fiche de référence · Cadrer un agent Copilot par sa config</p>
+<h1>Pipeline Azure DevOps</h1>
+
+<div class="grid">
+<section>
+<h2>Les fichiers à copier</h2>
+<table>
+  <tr><td><code>docs/modele-rapport.md</code></td><td>Le modèle à remplir.</td></tr>
+  <tr><td><code>copilot/tache.sh</code></td><td>La commande et le contrôle, en local comme en pipeline.</td></tr>
+  <tr><td><code>azure-pipelines.yml</code></td><td>Installe le CLI, lance le script, publie.</td></tr>
+  <tr><td><code>.gitattributes</code></td><td><code>*.sh text eol=lf</code></td></tr>
+  <tr><td><code>.gitignore</code></td><td><code>sortie/</code></td></tr>
+</table>
+
+<h2>Le jeton</h2>
+<table>
+  <tr><td>Type</td><td>Fine-grained personal access token. Pas <code>ghp_</code>, pas <code>System.AccessToken</code>.</td></tr>
+  <tr><td>Propriétaire</td><td>Un compte personnel, pas une organisation.</td></tr>
+  <tr><td>Permission</td><td>Copilot Requests, rien d'autre.</td></tr>
+  <tr><td>Rangement</td><td>Variable secrète du pipeline, transmise par <code>env</code>.</td></tr>
+  <tr><td>À noter</td><td>Responsable et date d'expiration.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Lignes à ne pas oublier</h2>
+<table>
+  <tr><td><code>set -euo pipefail</code></td><td>Arrêt du script à la première erreur.</td></tr>
+  <tr><td><code>@github/copilot@x.y.z</code></td><td>Version du CLI fixée.</td></tr>
+  <tr><td><code>timeoutInMinutes</code></td><td>Limite de temps de l'étape.</td></tr>
+  <tr><td><code>succeededOrFailed()</code></td><td>Publie aussi en cas d'échec.</td></tr>
+  <tr><td><code>always: true</code></td><td>Planification même sans changement de code.</td></tr>
+</table>
+
+<h2>Dépannage</h2>
+<table>
+  <tr><td><code>No authentication information found</code></td><td>Variable absente, mal nommée, ou non déclarée dans <code>env</code>.</td></tr>
+  <tr><td>Lignes de <code>diff</code> dans le journal</td><td>Le rapport ne suit pas le modèle. Lire l'artefact publié.</td></tr>
+  <tr><td><code>pipefail: invalid option name</code></td><td>Fins de ligne Windows. Corriger <code>.gitattributes</code>.</td></tr>
+  <tr><td>Pas d'exécution planifiée</td><td>Une planification créée dans l'interface remplace celle du YAML. L'heure est en UTC.</td></tr>
+</table>
+
+<h2>Équivalents dans <code>gh aw</code> (GitHub Actions)</h2>
+<table>
+  <tr><td>Modèle</td><td><code>model</code></td></tr>
+  <tr><td>Outils</td><td><code>tools</code></td></tr>
+  <tr><td>Plafonds</td><td><code>max-ai-credits</code>, <code>max-turns</code>, <code>timeout-minutes</code></td></tr>
+  <tr><td>Écritures</td><td><code>safe-outputs</code></td></tr>
+</table>
+</section>
+</div>
+
+<h2>Mise en route</h2>
+<p>1. Cinq essais en local. 2. Un lancement manuel. 3. Un échec provoqué. 4. Chaque semaine, à titre indicatif. Bloquer une livraison vient plus tard, ou jamais.</p>
+
+<p class="aside">Sources : <a href="https://microsoftlearning.github.io/mslearn-devops/Instructions/agentic/integrate-copilot-cli-ado-security-analysis.html">atelier Microsoft</a>, <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli">authentification du CLI</a>, <a href="https://learn.microsoft.com/azure/devops/pipelines/process/set-secret-variables">variables secrètes</a>, <a href="https://learn.microsoft.com/azure/devops/pipelines/process/scheduled-triggers">planification</a>, <a href="https://github.github.com/gh-aw/reference/frontmatter/">gh aw</a>. Fichiers : <a href="https://github.com/Njko/learn_gh_copilot_config/tree/main/exemples">dossier exemples</a>. Retour à la <a href="../lessons/0005-pipeline-azure-devops.html">leçon 5</a>.</p>
+</main>
+</body>
+</html>

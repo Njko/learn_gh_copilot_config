@@ -20,7 +20,7 @@
 5. Passer en pipeline Azure DevOps, et ouverture vers `gh aw` pour GitHub Actions.
 
 ## Vérifications
-- Tester les commandes citées avec le vrai CLI (`copilot help`, et modèle simulé via `COPILOT_PROVIDER_BASE_URL`) avant de publier. Leçons 2, 3 et 4 vérifiées avec la version 1.0.129.
+- Tester les commandes citées avec le vrai CLI (`copilot help`, et modèle simulé via `COPILOT_PROVIDER_BASE_URL`) avant de publier. Leçons 2 à 5 vérifiées avec la version 1.0.129. Pas d'Azure DevOps disponible : le pipeline a été rejoué localement, reste à valider sur un vrai agent.
 
 ## Git
 - Pousser toutes les modifications directement sur `main`, sans branche, tant que Nicolas ne demande pas autre chose.

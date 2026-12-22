@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 5 · Passer en pipeline Azure DevOps</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+
+<p class="kicker">Cadrer un agent Copilot par sa config · Leçon 5 sur 5</p>
+<h1>De ton poste au pipeline Azure DevOps</h1>
+
+<p class="lede">Ta commande marche sur ton poste. Il reste à la faire tourner chaque lundi, sans toi, avec le même cadre. Le secret : ne pas la réécrire pour le pipeline. Un seul script, lancé partout de la même façon.</p>
+
+<div class="win">
+  <strong>Ce que tu sauras faire à la fin :</strong> monter un pipeline Azure DevOps qui lance ta tâche Copilot, contrôle le rapport et le publie.
+</div>
+
+<h2>Trois fichiers, et c'est tout</h2>
+<p>Ils sont prêts à copier à la racine de ton dépôt, dans le dossier <a href="https://github.com/Njko/learn_gh_copilot_config/tree/main/exemples">exemples</a> du tuto :</p>
+<ul>
+  <li><code>docs/modele-rapport.md</code> : le modèle à remplir (leçon 3) ;</li>
+  <li><code>copilot/tache.sh</code> : la commande et le contrôle ;</li>
+  <li><code>azure-pipelines.yml</code> : quand et où lancer le script.</li>
+</ul>
+
+<h2>Le script : toute la recette au même endroit</h2>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p sortie
+
+copilot -p "Analyse le dépôt et remplis @docs/modele-rapport.md. \
+Garde les titres tels quels. N'écris rien avant ni après le rapport." \
+  --model=claude-sonnet-4.5 --effort=low \
+  --available-tools='view,grep,glob' \
+  --disable-builtin-mcps --no-custom-instructions --no-ask-user \
+  --max-ai-credits=60 \
+  --usage-output-file=sortie/usage.json \
+  -s &gt; sortie/rapport.md
+
+diff &lt;(grep '^#' docs/modele-rapport.md) &lt;(grep '^#' sortie/rapport.md)</code></pre>
+<p>Tu reconnais tout : le modèle et l'effort (leçon 1), les outils et le plafond (leçon 2), le format et la mesure (leçon 3), les serveurs coupés (leçon 4). La seule nouveauté est <code>set -euo pipefail</code> : le script s'arrête à la première erreur, et le pipeline la voit.</p>
+<p>Lance-le d'abord chez toi, avec <code>bash copilot/tache.sh</code>. Si ça ne marche pas ici, ça ne marchera pas là-bas.</p>
+<p class="aside">Sous Windows, utilise Git Bash ou WSL. Ajoute <code>*.sh text eol=lf</code> au fichier <code>.gitattributes</code> : des fins de ligne Windows empêchent Bash de lire le script. Et ajoute <code>sortie/</code> au <code>.gitignore</code>.</p>
+
+<h2>Le pipeline : il ne fait que lancer le script</h2>
+<pre><code>trigger: none
+pr: none
+
+schedules:
+  - cron: '0 5 * * 1'          # chaque lundi à 5 h UTC
+    displayName: Rapport hebdomadaire
+    branches:
+      include: [main]
+    always: true               # même si le code n'a pas changé
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+
+  - script: npm install -g @github/copilot@1.0.129
+
+  - bash: bash copilot/tache.sh
+    timeoutInMinutes: 15
+    env:
+      COPILOT_GITHUB_TOKEN: $(copilotGithubToken)
+
+  - publish: sortie
+    artifact: rapport-copilot
+    condition: succeededOrFailed()</code></pre>
+<p>Quatre lignes font la différence entre une démo et un process :</p>
+<ul>
+  <li><strong><code>@1.0.129</code></strong> fixe la version du CLI. Sans elle, une nouvelle version peut changer le comportement un lundi matin. On la monte exprès, après un essai.</li>
+  <li><strong><code>timeoutInMinutes</code></strong> arrête une exécution qui s'éternise.</li>
+  <li><strong><code>env</code></strong> transmet le jeton. Azure DevOps ne donne pas les variables secrètes aux scripts <a href="https://learn.microsoft.com/azure/devops/pipelines/process/set-secret-variables">si on ne les déclare pas</a>.</li>
+  <li><strong><code>succeededOrFailed()</code></strong> publie le rapport même quand le contrôle échoue. C'est justement là que tu veux le lire.</li>
+</ul>
+<p class="aside">Le raccourci <code>publish</code> existe dans Azure DevOps Services. Sur Azure DevOps Server, utilise la tâche <code>PublishBuildArtifacts@1</code>.</p>
+
+<h2>Le jeton : à préparer avant le premier essai</h2>
+<ol>
+  <li>Sur GitHub, crée un <em>fine-grained personal access token</em>. Choisis ton compte personnel comme propriétaire, pas une organisation, et donne-lui la seule permission <strong>Copilot Requests</strong> (<a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli">doc</a>).</li>
+  <li>Dans Azure DevOps, ouvre ton pipeline, puis ajoute une variable <code>copilotGithubToken</code> et coche l'option qui la garde secrète.</li>
+</ol>
+<p>Les anciens jetons, qui commencent par <code>ghp_</code>, ne marchent pas. Le jeton d'Azure DevOps (<code>System.AccessToken</code>) non plus.</p>
+<p><strong>À décider en équipe :</strong> ce jeton est lié à une personne. S'il expire ou si elle part, le pipeline s'arrête. Note qui en est responsable et sa date d'expiration, et demande l'accord de ton organisation : le contenu lu par l'agent est envoyé au service Copilot.</p>
+
+<h2>Mettre en route sans se faire peur</h2>
+<ol>
+  <li><strong>En local</strong>, cinq fois, pour connaître la fourchette de coût.</li>
+  <li><strong>Dans le pipeline, à la main</strong>, pour vérifier le jeton et la publication.</li>
+  <li><strong>Avec un essai raté exprès</strong> : dans une branche, demande dans le prompt d'oublier la section Verdict. Le pipeline doit devenir rouge.</li>
+  <li><strong>Chaque semaine</strong>, à titre indicatif. Le rapport informe, il ne bloque personne.</li>
+</ol>
+<p>Ne laisse le verdict de Copilot bloquer une livraison qu'après plusieurs semaines de rapports relus et jugés fiables. Un modèle peut se tromper avec beaucoup d'assurance.</p>
+
+<h2>Et si vous passez à GitHub Actions ?</h2>
+<p>Le script marche aussi là-bas. GitHub propose en plus <strong>Agentic Workflows</strong> (<code>gh aw</code>), où une bonne partie du cadre se déclare dans l'en-tête d'un fichier Markdown : <code>model</code>, <code>tools</code>, <code>max-ai-credits</code>, <code>timeout-minutes</code>. Son point fort est <code>safe-outputs</code> : l'agent propose, et une étape séparée écrit (<a href="https://github.github.com/gh-aw/reference/frontmatter/">doc</a>). Ces workflows tournent dans GitHub Actions, pas dans Azure DevOps.</p>
+
+<p class="aside"><strong>Ce qui a été essayé :</strong> les étapes de script de ce pipeline ont été jouées une à une, hors d'Azure DevOps, avec le Copilot CLI 1.0.129 et un modèle simulé. Le succès, une section manquante et un jeton absent donnent le résultat attendu. L'agent Azure DevOps, le jeton réel, la planification et la publication restent à valider chez toi.</p>
+
+<h2>À toi : quatre questions</h2>
+<div class="quiz">
+
+  <div class="q" data-answer="c"
+       data-why-ok="Oui : un seul script, donc un seul endroit à corriger, et le même cadre partout."
+       data-why-ko="Non : deux copies finissent par différer. Le pipeline lance le même script que toi.">
+    <p class="prompt">1. Où écrire la commande <code>copilot</code> complète ?</p>
+    <button data-k="a">dans le YAML seulement</button>
+    <button data-k="b">dans les deux fichiers</button>
+    <button data-k="c">dans un script partagé</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="a"
+       data-why-ok="Exact : la version ne bouge que quand tu le décides."
+       data-why-ko="Non : le but est la stabilité. La version ne bouge que quand tu le décides.">
+    <p class="prompt">2. Pourquoi fixer la version du CLI ?</p>
+    <button data-k="b">pour payer moins cher</button>
+    <button data-k="a">pour éviter les surprises</button>
+    <button data-k="c">pour aller plus vite</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="b"
+       data-why-ok="Oui : sans cette déclaration, le script ne reçoit pas la variable secrète."
+       data-why-ko="Non : une variable secrète n'arrive au script que si l'étape la déclare dans env.">
+    <p class="prompt">3. Le jeton est bien enregistré, mais le CLI ne le trouve pas. Que vérifier d'abord ?</p>
+    <button data-k="a">le bloc pool</button>
+    <button data-k="c">le bloc trigger</button>
+    <button data-k="b">le bloc env</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="a"
+       data-why-ok="C'est ça : d'abord informer, puis décider avec des semaines de rapports relus."
+       data-why-ko="Non : on commence par informer. Bloquer se décide plus tard, avec des rapports relus.">
+    <p class="prompt">4. Quel rôle donner au rapport les premières semaines ?</p>
+    <button data-k="a">informer l'équipe</button>
+    <button data-k="b">bloquer la livraison</button>
+    <button data-k="c">corriger le code</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+</div>
+
+<h2>À toi : répare ce pipeline</h2>
+<div class="lab">
+  <p>Ces étapes ont quatre défauts : une version flottante, un jeton en clair, pas de limite de temps, et un rapport perdu en cas d'échec. Corrige-les, puis clique sur « Vérifier ».</p>
+  <textarea id="yml" spellcheck="false" aria-label="Étapes du pipeline à corriger">steps:
+  - script: npm install -g @github/copilot
+
+  - bash: bash copilot/tache.sh
+    env:
+      COPILOT_GITHUB_TOKEN: jeton-en-clair
+
+  - publish: sortie
+    artifact: rapport-copilot</textarea>
+  <button class="run" id="check">Vérifier</button>
+  <ul class="checks" id="out" aria-live="polite"></ul>
+  <p class="aside">Cette vérification cherche les quatre corrections. Elle ne remplace pas la validation du YAML par Azure DevOps.</p>
+</div>
+
+<h2>Tu as fait le tour</h2>
+<p>Pour ta prochaine tâche, la recette tient en cinq gestes : épingler le modèle et l'effort, fermer la liste d'outils, donner un modèle à remplir, contrôler sans IA, puis lancer le même script partout.</p>
+<p><strong>Source principale :</strong> <a href="https://microsoftlearning.github.io/mslearn-devops/Instructions/agentic/integrate-copilot-cli-ado-security-analysis.html">l'atelier de Microsoft sur le Copilot CLI dans Azure Pipelines</a>. Il va plus loin, avec une revue de sécurité et un contrôle de chaque constat.</p>
+<p>La fiche qui résume tout ça : <a href="../reference/pipeline-azure-devops.html">Pipeline Azure DevOps</a>.</p>
+<p>Un point pas clair, un doute sur ton cas ? Pose-moi la question : je suis là pour ça.</p>
+
+<footer class="nav">
+  <a href="0004-serveurs-mcp.html">Leçon 4 : partager les bons serveurs MCP</a> · <a href="../index.html">Sommaire</a>
+</footer>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  function item(ok, text) {
+    var li = document.createElement("li");
+    li.className = ok ? "ok" : "ko";
+    li.textContent = text;
+    return li;
+  }
+  document.getElementById("check").addEventListener("click", function () {
+    var out = document.getElementById("out");
+    out.innerHTML = "";
+    var add = function (ok, yes, no) { out.appendChild(item(ok, ok ? yes : no)); };
+    // On enlève les commentaires YAML, puis on découpe étape par étape.
+    var text = document.getElementById("yml").value.replace(/(^|\s)#[^\n]*/g, "$1");
+    var steps = text.split(/^\s*- (?=(?:script|bash|task|publish|checkout|powershell|pwsh)\s*:)/m).slice(1);
+    var find = function (re) { return steps.filter(function (s) { return re.test(s); })[0] || ""; };
+    var install = find(/@github\/copilot/), run = find(/tache\.sh/), pub = find(/^publish\s*:/);
+
+    add(/@github\/copilot@\d+\.\d+\.\d+/.test(install), "La version du CLI est fixée.",
+      "Ajoute un numéro de version complet, par exemple @github/copilot@1.0.129.");
+    add(/^\s+COPILOT_GITHUB_TOKEN:\s*["']?\$\([A-Za-z_][\w.]*\)["']?\s*$/m.test(run), "Le jeton vient d'une variable du pipeline.",
+      "Remplace le jeton par une variable secrète, écrite $(copilotGithubToken).");
+    add(/^\s+timeoutInMinutes:\s*[1-9]\d*\s*$/m.test(run), "Le temps d'exécution est limité.",
+      "Ajoute timeoutInMinutes à l'étape qui lance le script.");
+    add(/^\s+condition:\s*(?:succeededOrFailed|always)\(\)\s*$/m.test(pub), "Le rapport est publié même en cas d'échec.",
+      "Ajoute condition: succeededOrFailed() à l'étape publish.");
+  });
+})();
+</script>
+</body>
+</html>

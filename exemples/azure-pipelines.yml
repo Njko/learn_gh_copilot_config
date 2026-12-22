@@ -1,0 +1,33 @@
+# Exemple : lancer copilot/tache.sh dans Azure DevOps.
+trigger: none
+pr: none
+
+schedules:
+  - cron: '0 5 * * 1'          # chaque lundi à 5 h UTC
+    displayName: Rapport hebdomadaire
+    branches:
+      include: [main]
+    always: true               # même si le code n'a pas changé
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: NodeTool@0
+    displayName: Installer Node.js 22
+    inputs:
+      versionSpec: '22.x'
+
+  - script: npm install -g @github/copilot@1.0.129
+    displayName: Installer le Copilot CLI (version fixée)
+
+  - bash: bash copilot/tache.sh
+    displayName: Lancer la tâche et contrôler le rapport
+    timeoutInMinutes: 15
+    env:
+      COPILOT_GITHUB_TOKEN: $(copilotGithubToken)   # variable secrète du pipeline
+
+  - publish: sortie
+    artifact: rapport-copilot
+    displayName: Publier le rapport et la mesure
+    condition: succeededOrFailed()   # utile aussi quand le contrôle échoue

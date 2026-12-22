@@ -6,6 +6,7 @@ Tuto construit avec le skill `/teach` : comment rendre GitHub Copilot prévisibl
 - [RESOURCES.md](RESOURCES.md) : sources officielles utilisées
 - `lessons/` : les leçons (ouvrir le HTML dans un navigateur)
 - `reference/` : les fiches de référence
+- `exemples/` : le modèle de rapport, le script et le pipeline à copier dans un dépôt
 - `learning-records/` : ce qui est acquis, pour choisir la leçon suivante
 - `assets/` : style et composants partagés
 

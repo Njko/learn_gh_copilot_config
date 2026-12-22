@@ -22,6 +22,10 @@
   Ce que VS Code, le CLI et l'app GitHub Copilot partagent : fichiers de personnalisation communs, MCP migré vers `~/.copilot/mcp-config.json`. Use for : ce qui est vraiment transverse aux trois outils.
 - [Doc GitHub : configuration de l'app GitHub Copilot par dépôt](https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/github-copilot-app-reference/repository-configuration)
   Fichier `.github/github-app.yml` propre à l'app. Use for : les réglages que l'app ne lit pas dans `~/.copilot`.
+- [Atelier Microsoft : Copilot CLI dans Azure Pipelines](https://microsoftlearning.github.io/mslearn-devops/Instructions/agentic/integrate-copilot-cli-ado-security-analysis.html)
+  Revue de sécurité de bout en bout : version fixée, jeton secret, sortie contrôlée, mode indicatif puis bloquant. Use for : aller plus loin que la leçon 5.
+- [Doc Microsoft : variables secrètes](https://learn.microsoft.com/azure/devops/pipelines/process/set-secret-variables) et [planification](https://learn.microsoft.com/azure/devops/pipelines/process/scheduled-triggers)
+  Use for : transmettre le jeton au script, lancer le pipeline à heure fixe.
 - [GitHub Agentic Workflows : référence du frontmatter](https://github.github.com/gh-aw/reference/frontmatter/)
   En-tête YAML des workflows `gh aw` : `engine`, `max-turns`, `tools`, `safe-outputs`, `max-ai-credits`. Use for : la version GitHub Actions de la recette, plus tard.
 - [GitHub Agentic Workflows : Safe Outputs](https://github.github.com/gh-aw/reference/safe-outputs/)

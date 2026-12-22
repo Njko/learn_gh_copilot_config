@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche · Serveurs MCP</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body class="sheet">
+<main>
+<p class="kicker">Fiche de référence · Cadrer un agent Copilot par sa config</p>
+<h1>Serveurs MCP</h1>
+
+<div class="grid">
+<section>
+<h2>Où les déclarer (du plus faible au plus fort)</h2>
+<table>
+  <tr><td><code>~/.copilot/mcp-config.json</code></td><td>Tes serveurs, sur ton poste.</td></tr>
+  <tr><td><code>.mcp.json</code></td><td>Ceux de l'équipe, via Git. Dossier approuvé requis.</td></tr>
+  <tr><td><code>--additional-mcp-config=@fichier</code></td><td>Pour une seule exécution.</td></tr>
+  <tr><td><code>.github/mcp.json</code></td><td>Lu, sauf si un <code>.mcp.json</code> est dans le même dossier.</td></tr>
+  <tr><td><code>.vscode/mcp.json</code></td><td>Pas lu par le CLI.</td></tr>
+</table>
+
+<h2>Champs d'un serveur</h2>
+<table>
+  <tr><td><code>type</code></td><td><code>http</code> (distant) ou <code>local</code></td></tr>
+  <tr><td><code>url</code>, <code>headers</code></td><td>Serveur distant.</td></tr>
+  <tr><td><code>command</code>, <code>args</code>, <code>env</code></td><td>Serveur local.</td></tr>
+  <tr><td><code>tools</code></td><td>Outils exposés. Par défaut, tous.</td></tr>
+  <tr><td><code>${NOM}</code></td><td>Variable d'environnement. Pour tous les secrets.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Un outil, deux écritures</h2>
+<table>
+  <tr><td><code>--available-tools</code></td><td><code>serveur-outil</code></td></tr>
+  <tr><td><code>--allow-tool</code>, <code>--deny-tool</code></td><td><code>serveur(outil)</code>, ou <code>serveur</code> pour tous ses outils</td></tr>
+</table>
+
+<h2>Couper</h2>
+<table>
+  <tr><td><code>--available-tools</code></td><td>Tout outil absent de la liste est invisible.</td></tr>
+  <tr><td><code>--disable-mcp-server nom</code></td><td>Cette exécution.</td></tr>
+  <tr><td><code>--disable-builtin-mcps</code></td><td>Les serveurs intégrés, dont GitHub.</td></tr>
+  <tr><td><code>copilot mcp disable nom</code></td><td>Durablement, sur ton poste.</td></tr>
+  <tr><td><code>disabledMcpServers</code></td><td>Dans le <code>settings.json</code> du dépôt, dossier approuvé.</td></tr>
+</table>
+
+<h2>Pièges silencieux (code de sortie 0)</h2>
+<table>
+  <tr><td>Dossier non approuvé</td><td>Serveurs du dépôt ignorés. Ajouter <code>--trust-folder</code>.</td></tr>
+  <tr><td>Clé <code>servers</code></td><td>Rien n'est chargé. Il faut <code>mcpServers</code>.</td></tr>
+  <tr><td>Variable absente</td><td>Le texte <code>${NOM}</code> est envoyé tel quel.</td></tr>
+  <tr><td>Serveur en panne</td><td>L'agent continue sans l'outil.</td></tr>
+</table>
+</section>
+</div>
+
+<h2>Modèle de <code>.mcp.json</code></h2>
+<pre><code>{
+  "mcpServers": {
+    "ms-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp",
+      "tools": ["microsoft_docs_search", "microsoft_docs_fetch"]
+    }
+  }
+}</code></pre>
+
+<p class="aside">Sources : <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers">GitHub Docs, serveurs MCP du CLI</a>, <a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration">VS Code, configuration MCP</a>, et l'aide intégrée du CLI 1.0.129 (<code>copilot help mcp</code>). Retour à la <a href="../lessons/0004-serveurs-mcp.html">leçon 4</a>.</p>
+</main>
+</body>
+</html>

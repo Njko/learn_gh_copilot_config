@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 4 · Partager les bons serveurs MCP</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+
+<p class="kicker">Cadrer un agent Copilot par sa config · Leçon 4 sur 5</p>
+<h1>Partager les bons serveurs MCP, et couper les autres</h1>
+
+<p class="lede">« Chez moi, ça marche. » Souvent, c'est parce que ton Copilot a un outil que celui du voisin n'a pas. Les serveurs MCP branchent Copilot sur une documentation, un outil de tickets, une base de données. Si chacun a les siens, la même commande donne des résultats différents.</p>
+
+<div class="win">
+  <strong>Ce que tu sauras faire à la fin :</strong> écrire le fichier <code>.mcp.json</code> d'un dépôt, sans secret dedans, et ne laisser à une tâche que l'outil dont elle a besoin.
+</div>
+
+<h2>Où se déclarent les serveurs</h2>
+<p>Copilot rassemble les serveurs de plusieurs endroits (<a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers">doc</a>) :</p>
+<ul>
+  <li><code>~/.copilot/mcp-config.json</code> : <strong>tes</strong> serveurs, sur ton poste. C'est là qu'écrit <code>copilot mcp add</code>.</li>
+  <li><code>.mcp.json</code>, à la racine du dépôt : les serveurs <strong>de l'équipe</strong>, partagés via Git.</li>
+  <li><code>--additional-mcp-config</code> : des serveurs pour <strong>une seule exécution</strong>.</li>
+</ul>
+<p>Ces listes s'additionnent. Si deux serveurs portent le même nom, celui du dépôt remplace le tien, et celui de la commande a le dernier mot.</p>
+<p class="aside">Le CLI lit aussi <code>.github/mcp.json</code>, mais l'ignore quand un <code>.mcp.json</code> existe dans le même dossier. Choisis-en un seul. <code>.mcp.json</code> est aussi le format que <a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration">VS Code documente</a> pour les sessions Copilot.</p>
+
+<h2>Le fichier de l'équipe</h2>
+<pre><code>{
+  "mcpServers": {
+    "ms-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp",
+      "tools": ["microsoft_docs_search", "microsoft_docs_fetch"]
+    },
+    "tickets": {
+      "type": "http",
+      "url": "https://tickets.exemple.com/mcp",
+      "headers": { "Authorization": "Bearer ${TICKETS_TOKEN}" },
+      "tools": ["lire_ticket"]
+    }
+  }
+}</code></pre>
+<p>Le premier serveur existe : c'est la documentation Microsoft, <a href="https://learn.microsoft.com/training/support/mcp">accessible sans compte</a>. Le second est inventé, pour montrer deux réflexes :</p>
+<ul>
+  <li><strong>Jamais de secret dans le fichier.</strong> On écrit <code>${TICKETS_TOKEN}</code>, et chacun définit cette variable sur son poste ou dans le pipeline.</li>
+  <li><strong>Une liste d'outils courte.</strong> Sans <code>tools</code>, Copilot reçoit tous les outils du serveur, y compris ceux qui modifient. Leurs descriptions partent aussi au modèle : elles comptent dans les tokens.</li>
+</ul>
+
+<h3>Tu viens de VS Code ?</h3>
+<p>Le CLI ne lit pas <code>.vscode/mcp.json</code>. Pour réutiliser son contenu, trois choses changent :</p>
+<ul>
+  <li>la clé <code>servers</code> devient <code>mcpServers</code> ;</li>
+  <li><code>${env:NOM}</code> devient <code>${NOM}</code> ;</li>
+  <li>les saisies <code>${input:…}</code> n'existent plus : passe par une variable d'environnement.</li>
+</ul>
+
+<h2>Dans une tâche : trois verrous à ouvrir</h2>
+<p>Déclarer un serveur ne suffit pas. En mode <code>-p</code>, il faut encore :</p>
+<ol>
+  <li><strong>Approuver le dossier</strong> avec <code>--trust-folder</code>, sinon les serveurs du dépôt sont ignorés.</li>
+  <li><strong>Rendre l'outil visible</strong> avec <code>--available-tools</code>.</li>
+  <li><strong>L'autoriser</strong> avec <code>--allow-tool</code>.</li>
+</ol>
+<pre><code>copilot -p "Vérifie nos consignes Azure et remplis @docs/modele-rapport.md" \
+  --trust-folder \
+  --disable-builtin-mcps \
+  --available-tools='view,grep,glob,ms-learn-microsoft_docs_search' \
+  --allow-tool='ms-learn(microsoft_docs_search)' \
+  --model=claude-sonnet-4.5 --effort=low \
+  --max-ai-credits=60 --no-ask-user -s &gt; rapport.md</code></pre>
+<p><strong>Attention, le même outil s'écrit de deux façons.</strong> Un tiret pour le voir : <code>ms-learn-microsoft_docs_search</code>. Des parenthèses pour l'autoriser : <code>ms-learn(microsoft_docs_search)</code>. Si tu les inverses dans <code>--available-tools</code>, l'outil disparaît, sans message d'erreur.</p>
+<p class="aside"><code>--trust-folder</code> active aussi les hooks du dépôt. Ne l'utilise que sur un dépôt dont tu connais le contenu.</p>
+
+<h2>Couper le reste</h2>
+<p>Bonne nouvelle : <code>--available-tools</code> est une liste fermée. Les outils de tes serveurs personnels n'y sont pas, donc la tâche ne les voit pas. C'est le réglage qui rend ton poste et le pipeline comparables.</p>
+<p>Pour couper un serveur entier :</p>
+<ul>
+  <li><code>--disable-mcp-server nom</code> : pour cette exécution ;</li>
+  <li><code>--disable-builtin-mcps</code> : les serveurs intégrés, dont celui de GitHub ;</li>
+  <li><code>copilot mcp disable nom</code> : durablement, sur ton poste ;</li>
+  <li><code>"disabledMcpServers": ["nom"]</code> dans le <code>settings.json</code> du dépôt : pour toute l'équipe, si le dossier est approuvé.</li>
+</ul>
+
+<h2>Le piège : un serveur absent ne fait pas échouer la commande</h2>
+<p>Serveur qui ne démarre pas, clé <code>servers</code> laissée par erreur : Copilot travaille sans l'outil et sort avec le code 0. Et si la variable du secret n'est pas définie, le texte <code>${TICKETS_TOKEN}</code> part tel quel à la place du jeton.</p>
+<p><strong>Le bon réflexe :</strong> vérifier la variable avant de lancer Copilot. Cette ligne de Bash arrête le script si elle est vide :</p>
+<pre><code>: "${TICKETS_TOKEN:?variable manquante}"</code></pre>
+<p>Ajoute aussi une section « Sources consultées » au modèle de rapport de la leçon 3 : une section vide te met la puce à l'oreille.</p>
+<p class="aside">Comportements observés avec le Copilot CLI 1.0.129, des serveurs de test locaux et un modèle simulé. Ton organisation peut aussi limiter les serveurs autorisés.</p>
+
+<h2>À toi : quatre questions</h2>
+<div class="quiz">
+
+  <div class="q" data-answer="b"
+       data-why-ok="Oui, dans .mcp.json : ce fichier est versionné, toute l'équipe le récupère avec le code."
+       data-why-ko="Non : pour partager via Git, c'est .mcp.json à la racine. mcp-config.json reste sur ton poste, et le CLI ne lit pas .vscode/mcp.json.">
+    <p class="prompt">1. Où déclarer un serveur pour toute l'équipe ?</p>
+    <button data-k="a">dans ton dossier perso</button>
+    <button data-k="b">à la racine du dépôt</button>
+    <button data-k="c">dans le dossier .vscode</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="a"
+       data-why-ok="Exact : --available-tools attend le nom du serveur, un tiret, puis le nom de l'outil."
+       data-why-ko="Non : --available-tools attend un tiret. Les parenthèses servent à --allow-tool.">
+    <p class="prompt">2. Quel nom mettre dans <code>--available-tools</code> ?</p>
+    <button data-k="a"><code>tickets-lire</code></button>
+    <button data-k="b"><code>tickets(lire)</code></button>
+    <button data-k="c"><code>tickets:lire</code></button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="c"
+       data-why-ok="Oui : le fichier ne contient que le nom de la variable, jamais sa valeur."
+       data-why-ko="Non : un fichier du dépôt est lu par tous, et son historique garde tout. On n'y met que le nom d'une variable.">
+    <p class="prompt">3. Comment donner un jeton à un serveur partagé ?</p>
+    <button data-k="a">en clair, dans Git</button>
+    <button data-k="b">en clair, commenté</button>
+    <button data-k="c">par une variable</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <div class="q" data-answer="b"
+       data-why-ok="C'est ça : pas d'erreur, juste un outil en moins. À toi de vérifier."
+       data-why-ko="Non : Copilot continue sans l'outil et la commande se termine normalement.">
+    <p class="prompt">4. Un serveur du dépôt ne démarre pas dans le pipeline. Que fait Copilot ?</p>
+    <button data-k="a">il arrête la tâche</button>
+    <button data-k="b">il continue sans lui</button>
+    <button data-k="c">il attend le serveur</button>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+</div>
+
+<h2>À toi : adapte ce fichier</h2>
+<div class="lab">
+  <p>Ce fichier vient de VS Code, avec un jeton en clair. Transforme-le en <code>.mcp.json</code> partageable, qui n'expose que l'outil <code>chercher</code>. Clique ensuite sur « Vérifier ».</p>
+  <textarea id="cfg" spellcheck="false" aria-label="Contenu de .mcp.json">{
+  "servers": {
+    "wiki": {
+      "type": "http",
+      "url": "https://wiki.exemple.com/mcp",
+      "headers": { "Authorization": "Bearer jeton-en-clair" }
+    }
+  }
+}</textarea>
+  <button class="run" id="check">Vérifier</button>
+  <ul class="checks" id="out" aria-live="polite"></ul>
+</div>
+
+<h2>Pour aller plus loin</h2>
+<p><strong>Source principale :</strong> <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers">GitHub Docs, ajouter des serveurs MCP au Copilot CLI</a>. Dans ton terminal, <code>copilot help mcp</code> donne les règles de ta version, et <code>copilot mcp list</code> tes serveurs configurés.</p>
+<p>La fiche qui résume tout ça : <a href="../reference/serveurs-mcp.html">Serveurs MCP</a>.</p>
+<p>Un point pas clair, un doute sur ton cas ? Pose-moi la question : je suis là pour ça.</p>
+
+<footer class="nav">
+  <a href="0003-sortie-stable.html">Leçon 3 : obtenir la même structure</a> · <a href="../index.html">Sommaire</a><br>
+  Leçon suivante : tout assembler dans un pipeline Azure DevOps. À venir.
+</footer>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  function stripComments(s) {
+    return s.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, function (m, str) { return str || ""; });
+  }
+  function item(ok, text) {
+    var li = document.createElement("li");
+    li.className = ok ? "ok" : "ko";
+    li.textContent = text;
+    return li;
+  }
+  document.getElementById("check").addEventListener("click", function () {
+    var out = document.getElementById("out");
+    out.innerHTML = "";
+    var add = function (ok, yes, no) { out.appendChild(item(ok, ok ? yes : no)); };
+    var isObj = function (o) { return !!o && typeof o === "object" && !Array.isArray(o); };
+    var data;
+    try {
+      data = JSON.parse(stripComments(document.getElementById("cfg").value));
+    } catch (e) {
+      add(false, "", "Le JSON ne se lit pas : vérifie les virgules et les guillemets.");
+      return;
+    }
+    if (!isObj(data)) { add(false, "", "Le fichier doit contenir un objet JSON."); return; }
+    add(isObj(data.mcpServers) && !("servers" in data), "La clé mcpServers est la bonne.",
+      "La clé de premier niveau doit être mcpServers. Avec servers, le CLI ne charge rien.");
+    var servers = isObj(data.mcpServers) ? data.mcpServers : isObj(data.servers) ? data.servers : {};
+    var wiki = servers.wiki;
+    if (!isObj(wiki)) { add(false, "", "Le serveur wiki a disparu : garde-le."); return; }
+    add(wiki.url === "https://wiki.exemple.com/mcp", "L'adresse du serveur est conservée.", "Garde l'adresse du serveur dans url.");
+
+    var auth = isObj(wiki.headers) ? String(wiki.headers.Authorization || "") : "";
+    if (/\$\{(?:env|input):/.test(auth)) {
+      add(false, "", "Cette syntaxe est celle de VS Code. Ici, on écrit ${NOM}.");
+    } else {
+      add(/^Bearer \$\{[A-Za-z_][A-Za-z0-9_]*\}$/.test(auth), "Le jeton vient d'une variable.",
+        "Remplace le jeton par une variable : \"Bearer ${WIKI_TOKEN}\".");
+    }
+    var tools = wiki.tools;
+    add(Array.isArray(tools) && tools.length === 1 && tools[0] === "chercher", "Seul l'outil chercher est exposé.",
+      "Ajoute \"tools\": [\"chercher\"] : sans cette liste, tous les outils du serveur sont exposés.");
+  });
+})();
+</script>
+</body>
+</html>

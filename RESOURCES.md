@@ -14,6 +14,10 @@
   Plafond souple de dépense par session, `--max-ai-credits` et `/limits`. Use for : borner le coût d'une exécution.
 - [Doc GitHub : Copilot CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
   Liste complète des flags, dont `--model`, `--max-autopilot-continues`, `--disable-builtin-mcps`. Use for : borner le nombre de tours en autopilot.
+- [Doc GitHub : Adding MCP servers for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)
+  Fichiers MCP utilisateur et dépôt, approbation du dossier, variables `${NOM}`. Use for : partager des serveurs sans secret.
+- [Doc VS Code : MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+  Différences entre `.vscode/mcp.json` et `.mcp.json`. Use for : passer du format VS Code au format commun.
 - [Doc VS Code : Migrate Copilot customizations](https://code.visualstudio.com/docs/agent-customization/migrate-customizations)
   Ce que VS Code, le CLI et l'app GitHub Copilot partagent : fichiers de personnalisation communs, MCP migré vers `~/.copilot/mcp-config.json`. Use for : ce qui est vraiment transverse aux trois outils.
 - [Doc GitHub : configuration de l'app GitHub Copilot par dépôt](https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/github-copilot-app-reference/repository-configuration)
